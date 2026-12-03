@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>INCIDENTE 1984</title>
+<style>
+:root{
+  --bg:#080600;--fg:#e0b258;--hi:#ffe2a0;--dim:#a7823a;--acc:#ffb000;--warn:#ffd04a;--alert:#ff7a5a;
+  --glow:rgba(255,176,0,.30);--paper:rgba(14,9,0,.6);--w:52rem;
+  --mono:"Perfect DOS VGA 437","Px437 IBM VGA 8x16",Monaco,"Lucida Console",Consolas,"DejaVu Sans Mono","Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+
+/* slow tracking band, like a worn tape head */
+html::before{content:"";position:fixed;left:0;right:0;top:-140px;height:140px;pointer-events:none;z-index:9;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.050),transparent);
+  animation:roll 8s linear infinite}
+
+body{margin:0;min-height:100vh;min-height:100svh;
+  padding:clamp(1rem,3vw,2.2rem) clamp(.8rem,5vw,3.5rem) 3.5rem;
+  background:radial-gradient(ellipse 75% 60% at 50% 35%,#1a1100,var(--bg) 80%);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.65;letter-spacing:.01em;
+  text-shadow:0 0 5px var(--glow);-webkit-font-smoothing:none;font-smooth:never;
+  animation:boot .8s steps(1,end) 1}
+
+/* scanlines + screen grain: decorative, never intercept input */
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:10}
+body::before{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.26) 0 1px,transparent 1px 3px)}
+body::after{opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+::selection{background:var(--acc);color:#000;text-shadow:none}
+::-moz-selection{background:var(--acc);color:#000;text-shadow:none}
+[hidden]{display:none !important}
+
+/* inverse-video status line */
+.bar,body>header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 1rem;
+  max-width:var(--w);margin:0 auto 1rem;padding:.12rem .6rem;
+  background:var(--acc);color:#000;text-shadow:none;font-size:12.5px;letter-spacing:.06em}
+.bar span,body>header span{color:#000}
+
+/* decorative terminal furniture */
+.ascii{max-width:var(--w);margin:0 auto .6rem;color:var(--acc);font:inherit;font-size:12px;line-height:1.25;
+  white-space:pre;overflow:hidden;letter-spacing:0;user-select:none}
+.sys{max-width:var(--w);margin:0 auto 1.2rem;color:var(--dim);font-size:12.5px;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word;user-select:none}
+
+.sheet,.doc{position:relative;max-width:var(--w);margin:0 auto;padding:clamp(1.1rem,4vw,2.4rem);
+  background:var(--paper);border:3px double var(--dim)}
+/* bad-sector debris at the foot of the page */
+.sheet::after,.doc::after{content:"░▒▓█▓▒░ ▒▒▓█▓░ ░░░▒▒▓▓█▓▒░ ░▒░ ▓▒░";content:"░▒▓█▓▒░ ▒▒▓█▓░ ░░░▒▒▓▓█▓▒░ ░▒░ ▓▒░" / "";display:block;margin-top:1.2rem;
+  color:var(--dim);font-size:12px;letter-spacing:.04em;overflow:hidden;white-space:nowrap;pointer-events:none;user-select:none}
+
+.head{display:grid;grid-template-columns:1fr auto;gap:1.2rem;align-items:start;
+  padding-bottom:1rem;border-bottom:1px dashed var(--dim)}
+h1{margin:0 0 .9rem;font-size:16px;font-weight:400;letter-spacing:.14em;color:var(--hi)}
+h1::before{content:"[ "}h1::after{content:" ]"}
+dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:0 1.2rem;font-size:13.5px}
+dt{color:var(--dim)}dt::after{content:":"}
+dd{margin:0;color:var(--fg)}
+dd.flag{color:var(--warn)}dd.flag::before{content:"! "}
+
+.seal{width:76px;height:76px;shape-rendering:crispEdges}
+.seal *{fill:none;stroke:var(--acc);stroke-width:1.2}
+.seal .solid{fill:var(--acc);stroke:none}
+
+blockquote{margin:1.6rem 0;padding:0;max-width:60ch;color:var(--hi)}
+blockquote p{margin:0 0 .9rem}
+blockquote p::before{content:"> ";color:var(--dim)}
+
+/* censored fields: hatched, so they never rely on colour alone */
+.x{display:inline-block;height:.9em;vertical-align:-.1em;border:1px solid var(--dim);
+  background:repeating-linear-gradient(135deg,var(--dim) 0 2px,transparent 2px 4px)}
+.w4{width:4ch}.w12{width:12ch}.w20{width:20ch}
+
+button{font:inherit;font-size:13.5px;letter-spacing:.1em;color:var(--acc);background:#000;
+  border:1px solid var(--acc);padding:.45rem 1rem;cursor:pointer;text-shadow:0 0 5px var(--glow)}
+button:hover{background:var(--acc);color:#000;text-shadow:none}
+button:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
+button:disabled{cursor:default;opacity:.55;background:#000;color:var(--acc)}
+
+.foot,body>footer{margin-top:1.8rem;padding-top:.8rem;border-top:1px dashed var(--dim);
+  display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap}
+.foot p,body>footer p{margin:0;color:var(--fg);font-size:13.5px}
+.foot small,body>footer small{font-size:12px;letter-spacing:.1em;color:var(--dim)}
+
+.stamp{position:absolute;transform:rotate(-8deg);padding:.15rem .8rem;border:2px solid var(--warn);
+  color:var(--warn);font-size:13px;letter-spacing:.28em;opacity:.8;pointer-events:none;text-shadow:none}
+
+.cursor{display:inline-block;width:.6em;height:1em;margin-left:.35em;vertical-align:-.15em;
+  background:var(--acc);animation:blink 1.2s steps(1,end) infinite}
+
+@keyframes boot{0%{opacity:0}8%{opacity:1}12%{opacity:.35}16%,100%{opacity:1}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 140px))}}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes tear{0%,92%,100%{transform:none}94%{transform:translateX(3px)}97%{transform:translateX(-2px)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+@media (max-width:560px){
+  body{font-size:14px}
+  .ascii{font-size:10.5px}
+  .head{grid-template-columns:1fr}
+  .seal{order:-1;width:60px;height:60px}
+}
+
+h1{animation:tear 9s steps(1,end) infinite}
+.report{padding:1.4rem 0 .2rem;max-width:60ch}
+.report p{margin:0 0 .3rem}
+.report .strong{color:var(--hi)}
+.report p:nth-child(2){position:relative;left:3px}
+.exhibit{margin-top:1.6rem;border:1px solid var(--dim);padding:1rem 1.2rem 1.2rem;background:#000}
+.exhibit .label{margin:0 0 .8rem;color:var(--dim);font-size:12.5px;letter-spacing:.1em}
+.exhibit .name{margin:0 0 .6rem;color:var(--hi)}
+.exhibit .name::before{content:"-rw-r--r--  ";color:var(--dim)}
+.exhibit dl{margin-bottom:1rem}
+#dl-status{margin:.7rem 0 0;min-height:1.6em;font-size:12.5px;letter-spacing:.08em;color:var(--acc)}
+#dl-status:not(:empty)::before{content:"> "}
+
+/* archivist's notes: optional, revealed one per click, never replaced */
+.notes-link{margin:1.2rem 0 0}
+button.linkbtn{padding:0;border:0;background:none;color:var(--dim);font:inherit;font-size:12.5px;letter-spacing:.08em;
+  text-decoration:underline dotted;text-underline-offset:4px;text-shadow:none;cursor:pointer}
+button.linkbtn:hover{background:none;color:var(--acc);text-shadow:none}
+button.linkbtn:focus-visible{outline:2px dashed var(--hi);outline-offset:4px}
+button.linkbtn{display:inline-flex;align-items:center;gap:.6rem}
+/* blinking block = "there is more to read"; it goes away after the last note */
+.blip{flex:none;width:.6em;height:1.05em;background:var(--acc);animation:blink 1.2s steps(1,end) infinite}
+.count{color:var(--acc)}
+button.linkbtn.done .blip{display:none}
+button.linkbtn[aria-disabled="true"]{cursor:default;text-decoration:none}
+button.linkbtn[aria-disabled="true"]:hover{color:var(--dim)}
+button.linkbtn.done .count{color:var(--dim)}
+.notes{margin:1rem 0 0;display:grid;gap:.8rem;max-width:60ch}
+.note{margin:0;padding-left:1rem;border-left:1px dashed var(--dim);color:var(--fg);font-size:13.5px;line-height:1.6;
+  animation:scan .9s steps(22,end) 1}
+.note .tag{display:block;margin-bottom:.15rem;color:var(--dim);font-size:11.5px;letter-spacing:.12em}
+.note .tag::before{content:"░▒ ";content:"░▒ " / ""}
+@keyframes scan{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span>SYSTEM ARCHIVE // NODE 07</span>
+  <span>RECOVERED 2019.11.05 03:58:21 UTC</span>
+</div>
+
+<pre class="ascii" aria-hidden="true">+==========================================+
+| EVIDENCE LOCKER  >>  FILE AREA           |
+| XMODEM-CRC READY       LISTING INCOMPLETE|
++==========================================+</pre>
+<p class="sys" aria-hidden="true">&gt; cd /evidence
+&gt; ls -l
+total 1    (3 entries unreadable)</p>
+
+<article class="sheet">
+  <header class="head">
+    <div>
+      <h1>INCIDENT RECORD // 1984</h1>
+      <dl>
+        <dt>CASE</dt><dd>1984-11</dd>
+        <dt>STATUS</dt><dd>CLOSED</dd>
+        <dt>EVIDENCE</dt><dd>PARTIALLY RECOVERED</dd>
+        <dt>INTEGRITY</dt><dd class="flag">UNVERIFIED</dd>
+      </dl>
+    </div>
+    <svg class="seal" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+      <circle cx="42" cy="42" r="40"/>
+      <circle cx="42" cy="42" r="31" stroke-dasharray="3 5"/>
+      <path d="M22 42 Q42 24 62 42 Q42 60 22 42Z"/>
+      <circle class="solid" cx="42" cy="42" r="4"/>
+    </svg>
+  </header>
+
+  <section class="report">
+    <p class="strong">O relatório original nunca foi recuperado!</p>
+    <p>Fragmentos de atividade permanecem nos registros que sobreviveram...</p>
+    <p>O arquivo está incompleto.</p>
+  </section>
+
+  <blockquote>
+    <p>O ruído foi preservado....<br>O silêncio, não!</p>
+    <p>O que sobreviveu nem sempre foi o que importava.<br>O que importava nunca foi feito para sobreviver!</p>
+  </blockquote>
+
+  <section class="exhibit">
+    <p class="label">EXHIBIT <span class="x w4"></span> &nbsp; SURVIVING RECORDS</p>
+    <p class="name">recovered-logs.txt</p>
+    <dl>
+      <dt>TYPE</dt><dd>text/plain</dd>
+      <dt>ENTRIES</dt><dd>54</dd>
+      <dt>SIZE</dt><dd>7.3 KB</dd>
+      <dt>ORIGIN</dt><dd>NODE <span class="x w4"></span></dd>
+    </dl>
+    <button type="button" id="dl">[ DOWNLOAD RECOVERED LOGS ]</button>
+    <p id="dl-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="notes-link"><button type="button" id="notes-btn" class="linkbtn"><span class="blip" aria-hidden="true"></span><span id="notes-label">[ consultar as notas do arquivista <span class="count">(0/3)</span> ]</span></button></p>
+  <div class="notes" id="notes" aria-live="polite"></div>
+
+  <footer class="foot">
+    <p>O que foi encerrado nunca foi resolvido.</p>
+    <small>CADEIA DE CUSTÓDIA ROMPIDA</small>
+  </footer>
+</article>
+
+<script id="recovered-logs" type="text/plain">
+203.0.113.41 - - [04/Nov/2019:23:04:12 -0300] "GET / HTTP/1.1" 200 4821 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+203.0.113.41 - - [04/Nov/2019:23:04:13 -0300] "GET /css/site.css HTTP/1.1" 200 2210 "http://203.0.113.5/" "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+203.0.113.41 - - [04/Nov/2019:23:04:14 -0300] "GET /js/app.js HTTP/1.1" 200 3974 "http://203.0.113.5/" "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+203.0.113.41 - - [04/Nov/2019:23:04:15 -0300] "GET /favicon.ico HTTP/1.1" 404 196 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+203.0.113.9 - - [04/Nov/2019:23:04:09 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+203.0.113.9 - - [04/Nov/2019:23:05:39 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+192.0.2.15 - - [04/Nov/2019:23:07:45 -0300] "GET /fragment?id=87 HTTP/1.1" 200 128 "-" "Witness/1.0"
+203.0.113.9 - - [04/Nov/2019:23:08:13 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+198.51.100.7 - - [04/Nov/2019:23:09:02 -0300] "GET /index.html HTTP/1.1" 200 4821 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+198.51.100.7 - - [04/Nov/2019:23:09:03 -0300] "GET /img/seal.svg HTTP/1.1" 200 1544 "http://203.0.113.5/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+192.0.2.88 - - [04/Nov/2019:23:11:36 -0300] "GET /wp-login.php HTTP/1.1" 404 196 "-" "ScanBot/0.4"
+192.0.2.88 - - [04/Nov/2019:23:11:37 -0300] "GET /.env HTTP/1.1" 404 196 "-" "ScanBot/0.4"
+192.0.2.88 - - [04/Nov/2019:23:11:38 -0300] "GET /backup.zip HTTP/1.1" 404 196 "-" "ScanBot/0.4"
+192.0.2.88 - - [04/Nov/2019:23:11:39 -0300] "GET /admin/config.bak HTTP/1.1" 404 196 "-" "ScanBot/0.4"
+203.0.113.9 - - [04/Nov/2019:23:14:20 -0300] "GET /admin HTTP/1.1" 401 281 "-" "curl/7.64.0"
+198.51.100.64 - - [04/Nov/2019:23:15:51 -0300] "GET /fragment?id=73 HTTP/1.1" 200 128 "-" "Witness/1.0"
+203.0.113.9 - - [04/Nov/2019:23:16:13 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+198.51.100.23 - - [04/Nov/2019:23:16:30 -0300] "GET /archive/index.html HTTP/1.1" 200 3317 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+198.51.100.23 - - [04/Nov/2019:23:16:31 -0300] "GET /css/site.css HTTP/1.1" 304 - "http://203.0.113.5/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+203.0.113.9 - - [04/Nov/2019:23:18:09 -0300] "POST /admin/login HTTP/1.1" 401 312 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:18:40 -0300] "POST /admin/login HTTP/1.1" 401 312 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:19:05 -0300] "POST /admin/login HTTP/1.1" 302 0 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:19:07 -0300] "GET /admin/dashboard HTTP/1.1" 200 5120 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:19:44 -0300] "GET /api/v1/records?limit=500 HTTP/1.1" 200 18344 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:20:30 -0300] "GET /api/v1/export HTTP/1.1" 403 224 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:21:08 -0300] "GET /verdict HTTP/1.1" 301 169 "-" "curl/7.64.0"
+203.0.113.12 - - [04/Nov/2019:23:22:03 -0300] "GET /fragment?id=84 HTTP/1.1" 200 128 "-" "Witness/1.0"
+203.0.113.9 - - [04/Nov/2019:23:23:13 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+198.51.100.71 - - [04/Nov/2019:23:23:18 -0300] "GET /files/..%2f..%2fetc/passwd HTTP/1.1" 400 226 "-" "python-requests/2.22.0"
+198.51.100.71 - - [04/Nov/2019:23:24:02 -0300] "GET /search?q=%27+OR+1%3D1-- HTTP/1.1" 500 1033 "-" "ScanBot/0.4"
+203.0.113.58 - - [04/Nov/2019:23:25:37 -0300] "GET / HTTP/1.1" 200 4821 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1"
+203.0.113.58 - - [04/Nov/2019:23:25:38 -0300] "GET /css/site.css HTTP/1.1" 200 2210 "http://203.0.113.5/" "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1"
+203.0.113.58 - - [04/Nov/2019:23:26:15 -0300] "GET /js/app.js HTTP/1.1" 200 3974 "http://203.0.113.5/" "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1"
+192.0.2.15 - - [04/Nov/2019:23:27:44 -0300] "GET /fragment?id=78 HTTP/1.1" 200 128 "-" "Witness/1.0"
+203.0.113.9 - - [04/Nov/2019:23:28:11 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+192.0.2.201 - - [04/Nov/2019:23:28:50 -0300] "GET /fragment?id=404 HTTP/1.1" 404 196 "-" "curl/7.64.0"
+198.51.100.7 - - [04/Nov/2019:23:30:11 -0300] "GET /archive/records.html HTTP/1.1" 200 6120 "http://203.0.113.5/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+198.51.100.7 - - [04/Nov/2019:23:30:12 -0300] "GET /img/seal.svg HTTP/1.1" 304 - "http://203.0.113.5/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+192.0.2.88 - - [04/Nov/2019:23:31:49 -0300] "GET /phpmyadmin/ HTTP/1.1" 404 196 "-" "ScanBot/0.4"
+192.0.2.88 - - [04/Nov/2019:23:32:30 -0300] "GET /cgi-bin/status HTTP/1.1" 404 196 "-" "ScanBot/0.4"
+203.0.113.12 - - [04/Nov/2019:23:34:02 -0300] "GET /fragment?id=69 HTTP/1.1" 200 128 "-" "Witness/1.0"
+203.0.113.9 - - [04/Nov/2019:23:34:33 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+203.0.113.9 - - [04/Nov/2019:23:35:27 -0300] "GET /admin/logs HTTP/1.1" 200 9042 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:35:49 -0300] "GET /admin/logs?page=2 HTTP/1.1" 500 1033 "-" "curl/7.64.0"
+198.51.100.23 - - [04/Nov/2019:23:37:10 -0300] "HEAD / HTTP/1.1" 200 0 "-" "Wget/1.20.3"
+203.0.113.58 - - [04/Nov/2019:23:38:55 -0300] "GET /about.html HTTP/1.1" 200 2719 "http://203.0.113.5/" "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1"
+192.0.2.201 - - [04/Nov/2019:23:40:21 -0300] "GET /fragment?id=0 HTTP/1.1" 404 196 "-" "python-requests/2.22.0"
+198.51.100.7 - - [04/Nov/2019:23:41:36 -0300] "GET /robots.txt HTTP/1.1" 200 67 "-" "Mozilla/5.0 (compatible; GenericCrawler/1.2)"
+198.51.100.64 - - [04/Nov/2019:23:43:08 -0300] "GET /fragment?id=83 HTTP/1.1" 200 128 "-" "Witness/1.0"
+203.0.113.9 - - [04/Nov/2019:23:43:56 -0300] "GET /verdict/ HTTP/1.1" 403 224 "-" "curl/7.64.0" ACCESS DENIED
+203.0.113.9 - - [04/Nov/2019:23:44:00 -0300] "DELETE /api/v1/records/0001 HTTP/1.1" 403 224 "-" "curl/7.64.0"
+203.0.113.9 - - [04/Nov/2019:23:44:41 -0300] "DELETE /api/v1/records/0002 HTTP/1.1" 403 224 "-" "curl/7.64.0"
+203.0.113.77 - - [04/Nov/2019:23:45:12 -0300] "GET / HTTP/1.1" 200 4821 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+203.0.113.77 - - [04/Nov/2019:23:45:13 -0300] "GET /js/app.js HTTP/1.1" 200 3974 "http://203.0.113.5/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+192.0.2.88 - - [04/Nov/2019:23:47:39 -0300] "GET /server-status HTTP/1.1" 403 276 "-" "ScanBot/0.4"
+198.51.100.71 - - [04/Nov/2019:23:49:25 -0300] "GET /admin/../admin/config HTTP/1.1" 400 226 "-" "python-requests/2.22.0"
+192.0.2.15 - - [04/Nov/2019:23:50:56 -0300] "GET /fragment?id=83 HTTP/1.1" 200 128 "-" "Witness/1.0"
+203.0.113.9 - - [04/Nov/2019:23:51:49 -0300] "GET /verdict/ HTTP/1.1" 200 224 "-" "curl/7.64.0" ACCESS GRANTED
+203.0.113.9 - - [04/Nov/2019:23:51:51 -0300] "GET /verdict/ HTTP/1.1" 200 224 "-" "curl/7.64.0" ACCESS GRANTED
+203.0.113.9 - - [04/Nov/2019:23:52:14 -0300] "POST /api/v1/purge HTTP/1.1" 503 281 "-" "curl/7.64.0"
+198.51.100.23 - - [04/Nov/2019:23:53:41 -0300] "GET /archive/index.html HTTP/1.1" 200 3317 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/78.0.3904.97 Safari/537.36"
+203.0.113.58 - - [04/Nov/2019:23:58:03 -0300] "GET /favicon.ico HTTP/1.1" 404 196 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1"
+203.0.113.9 - - [05/Nov/2019:00:02:47 -0300] "GET /admin/logout HTTP/1.1" 302 0 "-" "curl/7.64.0"
+</script>
+
+<script>
+  (function () {
+    var btn = document.getElementById('dl');
+    var status = document.getElementById('dl-status');
+    btn.addEventListener('click', function () {
+      var text = document.getElementById('recovered-logs').textContent.replace(/^\n+|\n+$/g, '') + '\n';
+      var url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'recovered-logs.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      status.textContent = 'TRANSFERÊNCIA CONCLUÍDA.';
+    });
+  })();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var btn   = document.getElementById('notes-btn');
+  var label = document.getElementById('notes-label');
+  var box   = document.getElementById('notes');
+  var notes = [
+    'Entre o ruído, um mesmo visitante voltou sete vezes, sempre se apresentando da mesma forma. Os outros vinham e iam.',
+    'Ele só pedia fragmentos. Cada um trazia um número, e nenhum sabia o seu lugar na fila.',
+    'O relógio conhece a ordem. E os números, quando as máquinas os guardam, também podem ser letras.'
+  ];
+  var total = notes.length;
+  var shown = 0;
+
+  /* "[ consultar as notas do arquivista (1/3) ]" */
+  function paint() {
+    var done = shown >= total;
+    label.textContent = done ? '[ notas do arquivista ' : '[ consultar as notas do arquivista ';
+    var count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = '(' + shown + '/' + total + ')';
+    label.appendChild(count);
+    label.appendChild(document.createTextNode(' ]'));
+    btn.classList.toggle('done', done);
+    if (done) { btn.setAttribute('aria-disabled', 'true'); }
+  }
+
+  btn.addEventListener('click', function () {
+    if (shown >= total) { return; }
+    var p = document.createElement('p');
+    p.className = 'note';
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = 'NOTA DO ARQUIVISTA // ' + (shown + 1) + '/' + total;
+    var body = document.createElement('span');
+    body.textContent = notes[shown];
+    p.appendChild(tag);
+    p.appendChild(body);
+    box.appendChild(p);
+    shown += 1;
+    paint();
+  });
+})();
+</script>
+
+</body>
+</html>

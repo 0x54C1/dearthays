@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NODE 07</title>
+<style>
+:root{
+  --bg:#040704;--fg:#9fe0b4;--hi:#e2fbe9;--dim:#5fa27a;--acc:#4cf08a;--warn:#ffb000;--alert:#ff7a6a;
+  --glow:rgba(76,240,138,.30);--paper:rgba(0,10,4,.55);--w:52rem;
+  --mono:"Perfect DOS VGA 437","Px437 IBM VGA 8x16",Monaco,"Lucida Console",Consolas,"DejaVu Sans Mono","Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+
+/* slow tracking band, like a worn tape head */
+html::before{content:"";position:fixed;left:0;right:0;top:-140px;height:140px;pointer-events:none;z-index:9;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.030),transparent);
+  animation:roll 12s linear infinite}
+
+body{margin:0;min-height:100vh;min-height:100svh;
+  padding:clamp(1rem,3vw,2.2rem) clamp(.8rem,5vw,3.5rem) 3.5rem;
+  background:radial-gradient(ellipse 75% 60% at 50% 35%,#0b1a10,var(--bg) 80%);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.65;letter-spacing:.01em;
+  text-shadow:0 0 5px var(--glow);-webkit-font-smoothing:none;font-smooth:never;
+  animation:boot .8s steps(1,end) 1}
+
+/* scanlines + screen grain: decorative, never intercept input */
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:10}
+body::before{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.20) 0 1px,transparent 1px 3px)}
+body::after{opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+::selection{background:var(--acc);color:#000;text-shadow:none}
+::-moz-selection{background:var(--acc);color:#000;text-shadow:none}
+[hidden]{display:none !important}
+
+/* inverse-video status line */
+.bar,body>header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 1rem;
+  max-width:var(--w);margin:0 auto 1rem;padding:.12rem .6rem;
+  background:var(--acc);color:#000;text-shadow:none;font-size:12.5px;letter-spacing:.06em}
+.bar span,body>header span{color:#000}
+
+/* decorative terminal furniture */
+.ascii{max-width:var(--w);margin:0 auto .6rem;color:var(--acc);font:inherit;font-size:12px;line-height:1.25;
+  white-space:pre;overflow:hidden;letter-spacing:0;user-select:none}
+.sys{max-width:var(--w);margin:0 auto 1.2rem;color:var(--dim);font-size:12.5px;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word;user-select:none}
+
+.sheet,.doc{position:relative;max-width:var(--w);margin:0 auto;padding:clamp(1.1rem,4vw,2.4rem);
+  background:var(--paper);border:3px double var(--dim)}
+/* bad-sector debris at the foot of the page */
+.sheet::after,.doc::after{content:"░▒▓█▓▒░ ░░ ░";content:"░▒▓█▓▒░ ░░ ░" / "";display:block;margin-top:1.2rem;
+  color:var(--dim);font-size:12px;letter-spacing:.04em;overflow:hidden;white-space:nowrap;pointer-events:none;user-select:none}
+
+.head{display:grid;grid-template-columns:1fr auto;gap:1.2rem;align-items:start;
+  padding-bottom:1rem;border-bottom:1px dashed var(--dim)}
+h1{margin:0 0 .9rem;font-size:16px;font-weight:400;letter-spacing:.14em;color:var(--hi)}
+h1::before{content:"[ "}h1::after{content:" ]"}
+dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:0 1.2rem;font-size:13.5px}
+dt{color:var(--dim)}dt::after{content:":"}
+dd{margin:0;color:var(--fg)}
+dd.flag{color:var(--warn)}dd.flag::before{content:"! "}
+
+.seal{width:76px;height:76px;shape-rendering:crispEdges}
+.seal *{fill:none;stroke:var(--acc);stroke-width:1.2}
+.seal .solid{fill:var(--acc);stroke:none}
+
+blockquote{margin:1.6rem 0;padding:0;max-width:60ch;color:var(--hi)}
+blockquote p{margin:0 0 .9rem}
+blockquote p::before{content:"> ";color:var(--dim)}
+
+/* censored fields: hatched, so they never rely on colour alone */
+.x{display:inline-block;height:.9em;vertical-align:-.1em;border:1px solid var(--dim);
+  background:repeating-linear-gradient(135deg,var(--dim) 0 2px,transparent 2px 4px)}
+.w4{width:4ch}.w12{width:12ch}.w20{width:20ch}
+
+button{font:inherit;font-size:13.5px;letter-spacing:.1em;color:var(--acc);background:#000;
+  border:1px solid var(--acc);padding:.45rem 1rem;cursor:pointer;text-shadow:0 0 5px var(--glow)}
+button:hover{background:var(--acc);color:#000;text-shadow:none}
+button:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
+button:disabled{cursor:default;opacity:.55;background:#000;color:var(--acc)}
+
+.foot,body>footer{margin-top:1.8rem;padding-top:.8rem;border-top:1px dashed var(--dim);
+  display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap}
+.foot p,body>footer p{margin:0;color:var(--fg);font-size:13.5px}
+.foot small,body>footer small{font-size:12px;letter-spacing:.1em;color:var(--dim)}
+
+.stamp{position:absolute;transform:rotate(-8deg);padding:.15rem .8rem;border:2px solid var(--warn);
+  color:var(--warn);font-size:13px;letter-spacing:.28em;opacity:.8;pointer-events:none;text-shadow:none}
+
+.cursor{display:inline-block;width:.6em;height:1em;margin-left:.35em;vertical-align:-.15em;
+  background:var(--acc);animation:blink 1.2s steps(1,end) infinite}
+
+@keyframes boot{0%{opacity:0}8%{opacity:1}12%{opacity:.35}16%,100%{opacity:1}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 140px))}}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes tear{0%,92%,100%{transform:none}94%{transform:translateX(3px)}97%{transform:translateX(-2px)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+@media (max-width:560px){
+  body{font-size:14px}
+  .ascii{font-size:10.5px}
+  .head{grid-template-columns:1fr}
+  .seal{order:-1;width:60px;height:60px}
+}
+
+:root{--w:46rem}
+body{display:flex;flex-direction:column}
+body>header,body>main,body>footer,body>.ascii,body>.sys{width:100%;max-width:var(--w);margin-left:auto;margin-right:auto}
+body>header .id{color:#000}
+main{flex:1;padding:1.2rem 0 2rem}
+.mark{display:block;width:30px;height:30px;margin-bottom:1.4rem;shape-rendering:crispEdges}
+.mark circle{fill:none;stroke:var(--acc);stroke-width:1.5}
+.mark rect{fill:var(--acc)}
+.status{margin:0 0 1.6rem;color:var(--hi);font-size:16px;letter-spacing:.14em}
+.status::before{content:"> ";color:var(--dim)}
+.lines p{margin:0 0 .6rem;max-width:56ch}
+.lines .quiet{color:var(--fg)}
+.lines .quiet::before{content:"# ";color:var(--dim)}
+.redacted{margin:2rem 0 0;display:grid;gap:.55rem}
+.redacted i{display:block;height:.85rem;border:1px solid var(--dim);
+  background:repeating-linear-gradient(135deg,var(--dim) 0 2px,transparent 2px 4px)}
+.redacted i:nth-child(1){width:78%}.redacted i:nth-child(2){width:54%}.redacted i:nth-child(3){width:66%}
+/* Concealed fragment: real, selectable text with a transparent fill. No glow, no tricks. */
+.residue{margin:1.8rem 0 0;color:transparent;text-shadow:none;user-select:text;-webkit-user-select:text;letter-spacing:.04em}
+.residue span{display:block;text-shadow:none}
+.prompt{margin:1.2rem 0 0;color:var(--dim);font-size:12.5px;user-select:none}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="id">SYSTEM ARCHIVE // NODE 07</span>
+  <span>REC 0007-A &nbsp; LAST SYNC 2019.11.05 03:14:07 UTC</span>
+</header>
+
+<pre class="ascii" aria-hidden="true">+--------------------------------------------+
+| NODE 07 :: ARCHIVE BBS                     |
+| 300/1200/2400 BAUD    8-N-1   NO CALLER ID |
++--------------------------------------------+</pre>
+<p class="sys" aria-hidden="true">ATDT 555-0107
+CONNECT 2400/ARQ/V42
+login: guest
+Last login: Mon Nov  4 23:58:03 on tty1</p>
+
+<main>
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
+    <circle cx="17" cy="17" r="15" stroke-dasharray="78 16" transform="rotate(-70 17 17)"/>
+    <rect x="8" y="16" width="18" height="2.5"/>
+  </svg>
+
+  <p class="status">CONNECTION ESTABLISHED.<span class="cursor" aria-hidden="true"></span></p>
+
+  <div class="lines">
+    <p>Nenhuma instrução restou...</p>
+    <p class="quiet">O silêncio é deliberado. Há algo oculto aqui. Aproxime-se!</p>
+  </div>
+
+  <div class="redacted" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <p class="residue"><span>VOCÊ NUNCA DEVERIA TER LIDO ISTO.</span><span>/archive/first-test</span></p>
+<p class="prompt" aria-hidden="true">guest@node07:/$ _</p>
+</main>
+
+<footer>
+  <p>A verdade nem sempre se mostra. Às vezes, é preciso revelá-la.</p>
+  <small>INTEGRIDADE NÃO VERIFICADA</small>
+</footer>
+
+</body>
+</html>
