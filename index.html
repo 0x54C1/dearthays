@@ -62,6 +62,19 @@
   .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);
     white-space:pre-wrap;border:0;font:inherit;color:var(--fg)}
 
+  /* video: starts 3 s after the page opens; the text only begins once it ends (or is skipped) */
+  .vidwrap{position:fixed;inset:0;z-index:5;background:#000;display:flex;align-items:center;justify-content:center;
+    opacity:1;transition:opacity .6s ease}
+  .vid{width:100%;height:100%;object-fit:contain;background:#000}
+  .vidgo,.vidskip{font:inherit;letter-spacing:.12em;cursor:pointer;color:var(--acc);background:#000;
+    border:1px solid var(--acc);text-shadow:0 0 5px var(--glow)}
+  .vidgo:hover,.vidskip:hover{background:var(--acc);color:#000;text-shadow:none}
+  .vidgo:focus-visible,.vidskip:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
+  .vidgo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:90%;padding:.8rem 1.4rem;
+    font-size:14px;line-height:1.6;text-align:center}
+  .vidskip{position:absolute;right:clamp(.9rem,3vw,2rem);bottom:1rem;z-index:11;padding:.35rem .8rem;font-size:12.5px;opacity:.75}
+  .vidskip:hover,.vidskip:focus-visible{opacity:1}
+
   /* entering the archive: the picture collapses to a line, like a CRT switching off */
   .leaving .screen{animation:collapse .6s cubic-bezier(.65,0,.9,.4) forwards}
 
@@ -140,6 +153,12 @@ Está pronta para ver o que os outros nunca deveriam ver?
 &gt; AWAITING RESPONSE...</pre>
 </div>
 
+<div class="vidwrap" id="vidwrap" hidden>
+  <video class="vid" id="vid" preload="auto" playsinline disablepictureinpicture controlslist="nodownload noplaybackrate" aria-label="Transmissão de abertura"></video>
+  <button type="button" class="vidgo" id="vidgo" hidden>[ TRANSMISSÃO PENDENTE &mdash; CLIQUE OU PRESSIONE ENTER PARA INICIAR ]</button>
+  <button type="button" class="vidskip" id="vidskip">[ PULAR &middot; ESC ]</button>
+</div>
+
 <p class="skip" id="skip" aria-hidden="true">ESC or click: skip</p>
 
 <script>
@@ -188,7 +207,7 @@ Está pronta para ver o que os outros nunca deveriam ver?
   }
 
   /* typing pace: 1 = fast, 2 = half that speed */
-  var SLOW = 10;
+  var SLOW = 7;
 
   function charDelay(line, ch, next) {
     var sys = line.charAt(0) === '>';
@@ -254,6 +273,11 @@ Está pronta para ver o que os outros nunca deveriam ver?
 
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.altKey || e.metaKey) { return; }
+    if (!started) {                                   /* video phase */
+      if (e.key === 'Escape') { skipVideo(); return; }
+      if (!vgo.hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); vgo.click(); }
+      return;
+    }
     if (state === 'typing') {
       if (e.key === 'Escape') { finish(true); }
       return;
@@ -262,6 +286,7 @@ Está pronta para ver o que os outros nunca deveriam ver?
   });
 
   document.addEventListener('click', function (e) {
+    if (!started) { return; }
     if (state === 'typing') { finish(true); return; }
     go(e);
   });
@@ -275,11 +300,62 @@ Está pronta para ver o que os outros nunca deveriam ver?
     }
   });
 
-  if (reduced) {
-    finish(false);
-  } else {
-    later(step, 700);
+  /* ---- opening video: 3 s after the page opens; text starts only when it ends or is skipped ---- */
+  var vwrap = document.getElementById('vidwrap');
+  var vid   = document.getElementById('vid');
+  var vgo   = document.getElementById('vidgo');
+  var vskip = document.getElementById('vidskip');
+  var started = false, vState = 'wait', vFailed = false, timeUp = false, vTimer = null;
+  var VIDEO_SRC = 'The_One.mp4';          /* same folder as this page (the site root) */
+
+  function begin() {                       /* the text starts here */
+    if (started) { return; }
+    started = true;
+    vState = 'over';
+    vwrap.hidden = true;
+    skip.hidden = false;
+    if (reduced) { finish(false); } else { later(step, 700); }
   }
+  function videoOver() {
+    if (vState === 'over') { return; }
+    vState = 'over';
+    try { vid.pause(); } catch (x) {}
+    vwrap.style.opacity = '0';
+    window.setTimeout(begin, 600);
+  }
+  function skipVideo() {
+    if (started || vState === 'over') { return; }
+    window.clearTimeout(vTimer);
+    if (vState === 'playing') { videoOver(); } else { begin(); }
+  }
+  function tryPlay() {
+    var p;
+    try { p = vid.play(); } catch (x) { videoOver(); return; }
+    if (p && p.catch) {
+      p.catch(function (err) {
+        if (err && err.name === 'NotAllowedError') { vgo.hidden = false; vgo.focus(); }   /* browser wants a gesture */
+      });
+    }
+  }
+  function playVideo() {
+    timeUp = true;
+    if (vFailed) { begin(); return; }      /* file missing: go straight to the text */
+    vState = 'playing';
+    vwrap.hidden = false;
+    tryPlay();
+  }
+  vid.addEventListener('ended', videoOver);
+  vid.addEventListener('error', function () {
+    if (vState === 'over') { return; }
+    vFailed = true;
+    if (timeUp) { begin(); }
+  });
+  vgo.addEventListener('click', function () { vgo.hidden = true; tryPlay(); });
+  vskip.addEventListener('click', skipVideo);
+
+  skip.hidden = true;
+  vid.src = VIDEO_SRC;
+  vTimer = window.setTimeout(playVideo, 3000);
 })();
 </script>
 
