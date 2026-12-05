@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>COFRE // NÓ 07</title>
+<style>
+:root{
+  --bg:#050605;--fg:#bcc3bd;--hi:#f4f4ef;--dim:#7d8a84;--acc:#d9e1da;--phos:#9dffb8;
+  --warn:#e8a838;--alert:#ff5a48;--gold:#ffcf6e;
+  --glow:rgba(160,255,190,.28);--w:52rem;
+  --steel-hi:#7d8682;--steel:#3b413e;--steel-lo:#171a19;
+  --mono:"Perfect DOS VGA 437","Px437 IBM VGA 8x16",Monaco,"Lucida Console",Consolas,"DejaVu Sans Mono","Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+
+/* slow tracking band */
+html::before{content:"";position:fixed;left:0;right:0;top:-140px;height:140px;pointer-events:none;z-index:9;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.05),transparent);animation:roll 7s linear infinite}
+
+body{margin:0;min-height:100vh;min-height:100svh;
+  padding:clamp(1rem,3vw,2.2rem) clamp(.8rem,5vw,3.5rem) 3.5rem;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 30%,rgba(255,190,90,.07),transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 35%,#151816,var(--bg) 80%);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.65;letter-spacing:.01em;
+  text-shadow:0 0 5px var(--glow);-webkit-font-smoothing:none;
+  animation:boot .9s steps(1,end) 1;overflow-x:hidden}
+
+/* scanlines + grain + vignette: decorative only */
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:10}
+body::before{background:
+  repeating-linear-gradient(to bottom,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+body::after{opacity:.1;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+::selection{background:var(--acc);color:#000;text-shadow:none}
+[hidden]{display:none !important}
+
+/* status line */
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 1rem;align-items:center;
+  max-width:var(--w);margin:0 auto 1rem;padding:.15rem .6rem;
+  background:var(--acc);color:#000;text-shadow:none;font-size:12.5px;letter-spacing:.06em}
+.bar .lampbox{display:inline-flex;align-items:center;gap:.5rem}
+.bar .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--alert);box-shadow:0 0 6px var(--alert);
+  animation:pulse 1.6s steps(2,end) infinite}
+.opened .bar .dot{background:#2bd36b;box-shadow:0 0 8px #2bd36b;animation:none}
+
+.sheet,.doc{position:relative;max-width:var(--w);margin:0 auto;padding:clamp(1.1rem,4vw,2.4rem);
+  background:linear-gradient(180deg,rgba(14,16,15,.82),rgba(8,9,8,.72));border:3px double var(--dim);
+  box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.sheet::after,.doc::after{content:"▒▓█▓▒░▒▒▓█▓▒░ ▓█▓░▒▒▓▓█▓▒░░ ▒▓█ ░▒▓▓█▓▒░ ▓▒░░";content:"▒▓█▓▒░▒▒▓█▓▒░ ▓█▓░▒▒▓▓█▓▒░░ ▒▓█ ░▒▓▓█▓▒░ ▓▒░░" / "";
+  display:block;margin-top:1.2rem;color:var(--dim);font-size:12px;letter-spacing:.04em;overflow:hidden;white-space:nowrap;pointer-events:none;user-select:none}
+
+.head{display:grid;grid-template-columns:1fr auto;gap:1.2rem;align-items:start;padding-bottom:1rem;border-bottom:1px dashed var(--dim)}
+h1{margin:0 0 .9rem;font-size:16px;font-weight:400;letter-spacing:.14em;color:var(--hi);
+  animation:tear 7s steps(1,end) infinite;text-shadow:-1px 0 rgba(255,80,80,.55),1px 0 rgba(80,200,255,.45)}
+h1::before{content:"[ "}h1::after{content:" ]"}
+dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:0 1.2rem;font-size:13.5px}
+dt{color:var(--dim)}dt::after{content:":"}
+dd{margin:0;color:var(--fg)}
+dd.flag{color:var(--warn)}dd.flag::before{content:"! "}
+.opened dd.flag{color:var(--phos)}
+
+.seal{width:76px;height:76px;shape-rendering:crispEdges;animation:spinslow 40s linear infinite}
+.seal *{fill:none;stroke:var(--acc);stroke-width:1.2}
+.seal .solid{fill:var(--acc);stroke:none}
+
+.x{display:inline-block;height:.9em;vertical-align:-.1em;border:1px solid var(--dim);
+  background:repeating-linear-gradient(135deg,var(--dim) 0 2px,transparent 2px 4px)}
+.w12{width:12ch}
+
+/* =================== A PORTA DO COFRE =================== */
+.stage{position:relative;display:grid;place-items:center;margin:2rem auto .4rem;user-select:none}
+.frame{--s:min(340px,78vw);position:relative;width:var(--s);height:var(--s);border-radius:22px;perspective:1300px;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.08),transparent 40%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,#2c302e,#111312);
+  box-shadow:inset 0 0 0 2px #3d423f,inset 0 0 0 7px #151716,inset 0 0 0 8px #2f3431,
+    0 2px 0 #000,0 30px 60px rgba(0,0,0,.85),0 0 0 1px #000}
+/* parafusos dos cantos */
+.frame::before{content:"";position:absolute;inset:12px;pointer-events:none;
+  background:
+    radial-gradient(circle at 0 0,#8a928e 0 3px,#222 4px,transparent 5px) 0 0/100% 100% no-repeat,
+    radial-gradient(circle at 100% 0,#8a928e 0 3px,#222 4px,transparent 5px) 0 0/100% 100% no-repeat,
+    radial-gradient(circle at 0 100%,#8a928e 0 3px,#222 4px,transparent 5px) 0 0/100% 100% no-repeat,
+    radial-gradient(circle at 100% 100%,#8a928e 0 3px,#222 4px,transparent 5px) 0 0/100% 100% no-repeat}
+
+/* o interior, visível quando a porta abre */
+.hole{position:absolute;inset:8%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 55%,#3a2808 0,#140d03 55%,#000 100%);
+  box-shadow:inset 0 0 0 6px #0b0c0b,inset 0 0 40px #000,inset 0 14px 30px rgba(0,0,0,.9)}
+.hole::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity 1.4s ease .3s;
+  background:radial-gradient(circle at 50% 58%,#fff3c4 0,var(--gold) 14%,#c07d1e 34%,rgba(80,40,0,.4) 62%,transparent 75%)}
+.hole::after{content:"✦";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%) scale(.4);opacity:0;
+  color:#fff8dc;font-size:clamp(2rem,9vw,3rem);text-shadow:0 0 14px #fff,0 0 30px var(--gold);transition:all 1s ease .9s}
+.frame.swing .hole::before{opacity:1}
+.frame.swing .hole::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* dobradiças */
+.hinge{position:absolute;left:-7px;width:16px;height:13%;border-radius:4px;z-index:3;
+  background:linear-gradient(90deg,#1a1c1b,#6d7571 45%,#2a2e2c);box-shadow:0 0 0 1px #000}
+.hinge.a{top:24%}.hinge.b{bottom:24%}
+
+.door{position:absolute;inset:8%;border-radius:50%;z-index:2;transform-origin:0% 50%;transform-style:preserve-3d;
+  transition:transform 1.9s cubic-bezier(.55,.05,.25,1);
+  background:
+    radial-gradient(circle at 34% 28%,rgba(255,255,255,.22),transparent 38%),
+    conic-gradient(from 200deg,#4a514d,#2a2e2c,#5c6460,#262a28,#4a514d,#2f3431,#4a514d),
+    var(--steel);
+  box-shadow:0 0 0 3px #0d0e0d,0 0 0 5px #4a514d,0 10px 30px rgba(0,0,0,.9),
+    inset 0 0 0 9px rgba(0,0,0,.28),inset 0 0 0 10px rgba(255,255,255,.06),inset 0 -12px 30px rgba(0,0,0,.6)}
+.frame.swing .door{transform:rotateY(-108deg)}
+/* anel interno estriado */
+.door::before{content:"";position:absolute;inset:11%;border-radius:50%;
+  background:repeating-conic-gradient(rgba(0,0,0,.35) 0 2deg,rgba(255,255,255,.05) 2deg 4deg);
+  -webkit-mask:radial-gradient(circle,transparent 79%,#000 80%,#000 96%,transparent 97%);
+          mask:radial-gradient(circle,transparent 79%,#000 80%,#000 96%,transparent 97%)}
+
+.spoke{position:absolute;left:50%;top:0;width:0;height:50%;transform-origin:50% 100%}
+.rivet::before{content:"";position:absolute;left:-4px;top:5.5%;width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#c9d0cc,#5a625e 60%,#1d201f);box-shadow:0 1px 1px #000}
+
+/* trincos (4 pinos) */
+.bolt{position:absolute;left:50%;top:50%;width:0;height:0;z-index:-1}
+.bolt i{position:absolute;left:0;top:0;display:block;width:calc(var(--s) * .17);height:calc(var(--s) * .055);
+  transform:rotate(var(--a)) translate(calc(var(--s) * .3),-50%);transform-origin:0 0}
+.bolt i::before{content:"";position:absolute;inset:0;border-radius:3px;
+  background:linear-gradient(180deg,#d9dfdc,#8b938f 40%,#4b524e 70%,#9aa29e);box-shadow:0 0 0 1px #000,0 2px 4px rgba(0,0,0,.7);
+  transition:transform .45s cubic-bezier(.6,0,.3,1)}
+.bolt.out i::before{transform:translateX(-62%)}
+
+/* mostrador com números */
+.dial{position:absolute;inset:23%;border-radius:50%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);
+  background:radial-gradient(circle at 40% 30%,#6f7773,#2b302d 70%,#1b1e1c);
+  box-shadow:0 0 0 2px #000,0 0 0 4px #5b625e,0 6px 14px rgba(0,0,0,.8),inset 0 0 12px rgba(0,0,0,.7)}
+.dial::before{content:"";position:absolute;inset:3%;border-radius:50%;
+  background:repeating-conic-gradient(var(--acc) 0 .7deg,transparent .7deg 7.2deg);
+  -webkit-mask:radial-gradient(circle,transparent 86%,#000 87%,#000 99%,transparent 100%);
+          mask:radial-gradient(circle,transparent 86%,#000 87%,#000 99%,transparent 100%);opacity:.75}
+.num{position:absolute;left:50%;top:0;width:0;height:50%;transform-origin:50% 100%}
+.num b{position:absolute;left:0;top:15%;transform:translateX(-50%);font-weight:400;font-size:calc(var(--s) * .042);
+  line-height:1;color:var(--hi);text-shadow:0 0 4px var(--glow)}
+.dial.spin{transition:none;animation:spin .9s linear infinite}
+
+/* marcador fixo */
+.marker{position:absolute;left:50%;top:calc(23% - 4px);z-index:4;transform:translateX(-50%);width:0;height:0;
+  border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid var(--warn);
+  filter:drop-shadow(0 0 4px var(--warn))}
+
+/* manopla de 3 raios */
+.wheel{position:absolute;inset:36%;z-index:3;transition:transform 1.3s cubic-bezier(.6,0,.2,1)}
+.wheel .arm{position:absolute;left:50%;top:50%;width:240%;height:12%;border-radius:99px;transform:translate(-50%,-50%) rotate(var(--r));
+  background:linear-gradient(180deg,#c3cac6,#6c7470 45%,#323735);box-shadow:0 0 0 1px #000,0 4px 6px rgba(0,0,0,.7)}
+.wheel .arm::before,.wheel .arm::after{content:"";position:absolute;top:50%;width:calc(var(--s) * .065);aspect-ratio:1;border-radius:50%;
+  transform:translateY(-50%);background:radial-gradient(circle at 35% 30%,#f1f4f2,#8d9591 50%,#2c302e);box-shadow:0 0 0 1px #000,0 3px 5px rgba(0,0,0,.7)}
+.wheel .arm::before{left:-6%}.wheel .arm::after{right:-6%}
+.wheel .hub{position:absolute;inset:8%;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,#e9eeeb,#7a827e 45%,#262a28);box-shadow:0 0 0 2px #000,0 4px 10px rgba(0,0,0,.8)}
+.wheel .hub::after{content:"07";position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--s) * .04);
+  color:#1a1c1b;text-shadow:0 1px 0 rgba(255,255,255,.4);letter-spacing:.1em}
+.frame.unlock .wheel{transform:rotate(-300deg)}
+.frame.swing .marker{opacity:0;transition:opacity .3s}
+
+/* lâmpada de status na moldura */
+.lamp{position:absolute;right:14px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;z-index:1;
+  background:#5a160f;box-shadow:0 0 0 2px #000,inset 0 0 3px #000}
+.frame.locked .lamp{background:var(--alert);box-shadow:0 0 0 2px #000,0 0 10px var(--alert)}
+.frame.ok .lamp{background:#38e07a;box-shadow:0 0 0 2px #000,0 0 12px #38e07a}
+.frame.busy .lamp{background:var(--warn);box-shadow:0 0 0 2px #000,0 0 10px var(--warn);animation:pulse .5s steps(2,end) infinite}
+
+.frame.deny{animation:refuse .38s steps(3,end) 1}
+.frame.deny .door{box-shadow:0 0 0 3px #0d0e0d,0 0 0 5px var(--alert),0 0 24px rgba(255,90,72,.5),0 10px 30px rgba(0,0,0,.9),inset 0 0 0 9px rgba(0,0,0,.28)}
+
+/* 11 leds, um por dígito */
+.leds{display:flex;justify-content:center;gap:5px;margin:1.4rem 0 0}
+.leds span{width:14px;height:6px;background:#1b201d;box-shadow:0 0 0 1px #000,inset 0 0 2px #000;transition:background .15s}
+.leds span.sep{width:4px;background:none;box-shadow:none}
+.leds span.on{background:var(--phos);box-shadow:0 0 0 1px #000,0 0 7px var(--phos)}
+.leds.bad span.on{background:var(--alert);box-shadow:0 0 0 1px #000,0 0 7px var(--alert)}
+.opened .leds span.on,.leds.good span.on{background:var(--gold);box-shadow:0 0 0 1px #000,0 0 8px var(--gold)}
+
+/* =================== PAINEL / TERMINAL =================== */
+.locked{padding:1.4rem 0 .4rem;text-align:center}
+.locked p{margin:0 auto .4rem;max-width:52ch}
+.locked .strong{color:var(--hi)}
+form{position:relative;z-index:11;margin:1.6rem 0 0}
+.keyrow{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;justify-content:center}
+.field{display:flex;flex-direction:column;gap:.25rem;text-align:left}
+label{font-size:12.5px;letter-spacing:.1em;color:var(--dim)}
+label::before{content:"> "}
+input.cpf{width:15rem;max-width:100%;font:inherit;font-size:18px;letter-spacing:.14em;color:var(--phos);caret-color:var(--phos);
+  background:#000;border:1px solid var(--acc);border-radius:0;padding:.45rem .65rem;text-shadow:0 0 6px var(--glow);
+  box-shadow:inset 0 0 14px rgba(120,255,160,.08)}
+input.cpf::placeholder{color:#3e4a44;opacity:1}
+input.cpf:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
+button{font:inherit;font-size:13.5px;letter-spacing:.1em;color:#000;background:var(--acc);
+  border:1px solid var(--acc);padding:.55rem 1.1rem;cursor:pointer;text-shadow:none;position:relative;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;box-shadow:4px 4px 0 #000,4px 4px 0 1px var(--dim)}
+button:hover{background:var(--hi)}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+button:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+.reply{position:relative;z-index:11;min-height:1.8em;margin:1.1rem 0 0;font-size:13px;letter-spacing:.08em;color:var(--warn)}
+.reply:not(:empty)::before{content:"? "}
+.tries{margin:.3rem 0 0;font-size:12px;letter-spacing:.1em;color:var(--dim)}
+.cursor{display:inline-block;width:.6em;height:1em;margin-left:.35em;vertical-align:-.15em;background:var(--phos);animation:blink 1.1s steps(1,end) infinite}
+
+.sequence{margin:1.6rem auto .4rem;max-width:30rem;min-height:9em;font-size:13.5px;letter-spacing:.1em;color:var(--fg)}
+.sequence p{margin:0;animation:scan .35s steps(14,end) 1}
+.sequence p::before{content:"> ";color:var(--dim)}
+.sequence p.ok{color:var(--gold);text-shadow:0 0 8px rgba(255,207,110,.5)}
+
+.foot{margin-top:1.8rem;padding-top:.8rem;border-top:1px dashed var(--dim);
+  display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap}
+.foot p{margin:0;color:var(--fg);font-size:13.5px}
+.foot small{font-size:12px;letter-spacing:.1em;color:var(--dim)}
+
+/* =================== CONTEÚDO =================== */
+.flash{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 40%,#fff6d6,rgba(255,207,110,.6) 30%,transparent 70%)}
+.flash.go{animation:flash 1.3s ease-out 1}
+.doc{border-color:var(--gold);animation:surface 1.6s ease-out 1;
+  box-shadow:0 0 0 1px rgba(255,207,110,.25),0 0 60px rgba(255,190,90,.12),0 30px 80px rgba(0,0,0,.6)}
+.doc h1{color:var(--gold)}
+.doc .seal *{stroke:var(--gold)}.doc .seal .solid{fill:var(--gold)}
+.doc .stamp{position:absolute;right:clamp(1rem,6vw,3.4rem);top:clamp(7.5rem,20vw,9rem);transform:rotate(-8deg);padding:.15rem .8rem;
+  border:2px solid var(--gold);color:var(--gold);font-size:13px;letter-spacing:.28em;opacity:.85;pointer-events:none;text-shadow:none}
+.text{padding:1.8rem 0 .4rem;max-width:60ch;color:var(--fg)}
+.text p{margin:0 0 1.15rem;opacity:0;animation:rise .9s ease-out forwards}
+.text p:nth-child(1){animation-delay:.6s}.text p:nth-child(2){animation-delay:1.5s}.text p:nth-child(3){animation-delay:2.6s}
+.text p:nth-child(4){animation-delay:3.6s}.text p:nth-child(5){animation-delay:4.5s}
+.text .lead{font-size:17px;line-height:1.6;color:var(--hi)}
+.text .final{color:var(--gold);text-shadow:0 0 10px rgba(255,207,110,.35)}
+
+@keyframes boot{0%{opacity:0}8%{opacity:1}12%{opacity:.35}16%,100%{opacity:1}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 140px))}}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes pulse{0%{opacity:1}50%{opacity:.35}}
+@keyframes tear{0%,92%,100%{transform:none}94%{transform:translateX(3px)}97%{transform:translateX(-2px)}}
+@keyframes refuse{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinslow{to{transform:rotate(360deg)}}
+@keyframes scan{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes surface{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .text p{opacity:1}
+}
+@media (max-width:560px){
+  body{font-size:14px}
+  .head{grid-template-columns:1fr}
+  .seal{order:-1;width:60px;height:60px}
+  .keyrow{flex-direction:column;align-items:stretch}
+  input.cpf{width:100%}
+  .doc .stamp{position:static;display:inline-block;margin-top:1.2rem}
+  .leds span{width:11px}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span>ARQUIVO DO SISTEMA // NÓ 07</span>
+  <span class="lampbox">COFRE 0001 &nbsp; TRANCA: <b id="barstate" style="font-weight:400">ATIVA</b> <i class="dot" aria-hidden="true"></i></span>
+</div>
+
+<article class="sheet" id="gate">
+  <header class="head">
+    <div>
+      <h1>COFRE // CÂMARA INTERNA</h1>
+      <dl>
+        <dt>STATUS DE ACESSO</dt><dd class="flag" id="status">TRANCADO</dd>
+        <dt>CHAVE</dt><dd>11 DÍGITOS</dd>
+        <dt>CONTEÚDO</dt><dd><span class="x w12"></span></dd>
+      </dl>
+    </div>
+    <svg class="seal" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+      <circle cx="42" cy="42" r="40"/>
+      <circle cx="42" cy="42" r="31" stroke-dasharray="3 5"/>
+      <path d="M22 42 Q42 24 62 42 Q42 60 22 42Z"/>
+      <circle class="solid" cx="42" cy="42" r="4"/>
+    </svg>
+  </header>
+
+  <div class="stage" aria-hidden="true">
+    <div class="frame locked" id="frame">
+      <div class="hole"></div>
+      <span class="hinge a"></span><span class="hinge b"></span>
+      <span class="lamp"></span>
+      <div class="door" id="door">
+        <div class="bolt" id="bolts"></div>
+        <div class="dial" id="dial"></div>
+        <div class="wheel">
+          <span class="arm" style="--r:0deg"></span>
+          <span class="arm" style="--r:60deg"></span>
+          <span class="arm" style="--r:120deg"></span>
+          <span class="hub"></span>
+        </div>
+      </div>
+      <span class="marker"></span>
+    </div>
+    <div class="leds" id="leds"></div>
+  </div>
+
+  <section class="locked" id="locked">
+    <p class="strong">Esta câmara só reconhece uma chave.</p>
+    <p>Ela tem o formato de um número que só você carrega.<span class="cursor" aria-hidden="true"></span></p>
+
+    <form id="form" action="javascript:void(0)" autocomplete="off" novalidate>
+      <div class="keyrow">
+        <div class="field">
+          <label for="key">CHAVE</label>
+          <input class="cpf" id="key" name="key" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="14" placeholder="000.000.000-00" aria-describedby="reply">
+        </div>
+        <button type="submit" id="go">[ ABRIR COFRE ]</button>
+      </div>
+    </form>
+    <p class="reply" id="reply" role="status" aria-live="polite"></p>
+    <p class="tries" id="tries" aria-hidden="true">TENTATIVAS: 0</p>
+  </section>
+
+  <section class="sequence" id="sequence" aria-live="polite" hidden></section>
+
+  <footer class="foot">
+    <p>Nem toda porta se abre por força. Algumas se abrem por reconhecimento.</p>
+    <small>TRANCA DE 4 PINOS</small>
+  </footer>
+</article>
+
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<article class="doc" id="doc" hidden tabindex="-1" aria-labelledby="doc-title">
+  <header class="head">
+    <div>
+      <h1 id="doc-title">COFRE // ABERTO</h1>
+      <dl>
+        <dt>SITUAÇÃO</dt><dd>DESTRANCADO</dd>
+        <dt>INTEGRIDADE</dt><dd>COMPLETA</dd>
+      </dl>
+    </div>
+    <svg class="seal" viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+      <circle cx="42" cy="42" r="40"/>
+      <circle cx="42" cy="42" r="31" stroke-dasharray="3 5"/>
+      <path d="M22 42 Q42 24 62 42 Q42 60 22 42Z"/>
+      <circle class="solid" cx="42" cy="42" r="4"/>
+    </svg>
+  </header>
+
+  <!-- ===== CONTEÚDO DO COFRE: substitua pelo texto final ===== -->
+  <div class="text">
+    <p class="lead">Você chegou ao fundo do arquivo.</p>
+    <p>Ninguém deveria conseguir. Quase ninguém tenta. Quem tenta, quase nunca persiste.</p>
+    <p class="final">Dentro do cofre havia só isto: a prova de que você nunca desistiu.</p>
+  </div>
+  <!-- ========================================================= -->
+
+  <footer class="foot">
+    <p>Fim do registro.</p>
+    <small>COFRE 0001 // ABERTO</small>
+  </footer>
+</article>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- AVISO AO DONO (preencha) ----------------------------------------------------------
+     Cada endereço é chamado UMA vez, quando o cofre abre. "{MSG}" é trocado pela mensagem.
+     Exemplos:
+       CallMeBot (WhatsApp): 'https://api.callmebot.com/whatsapp.php?phone=SEUNUMERO&apikey=SUACHAVE&text={MSG}'
+       Canarytoken (e-mail): a URL do token "Web bug / URL"
+     Deixe a lista vazia para desligar. ---------------------------------------------------- */
+  var ALERT_URLS = [
+    /* 'https://api.callmebot.com/whatsapp.php?phone=...&apikey=...&text={MSG}', */
+    'https://canarytokens.com/about/static/prx9dsrs8t54hnuse5zgu0qas/submit.aspx'   /* canarytoken: e-mail */
+  ];
+
+  /* ---- verificação: só o hash da chave está no código, nunca a chave ---- */
+  var SALT = 'dearthays::cofre::7q2k', ITER = 30000, TARGET = '3add89b73e9ece58cf4dc42a2e46f704fc35f26153567fefb547bb755cbeea19';
+
+  var sha = (function () {
+    var K = [], H0 = [], p = 2, n = 0, i, j, isP;
+    function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+    while (K.length < 64) {
+      isP = true; for (j = 2; j * j <= p; j++) { if (p % j === 0) { isP = false; break; } }
+      if (isP) { if (n < 8) { H0.push(frac(Math.pow(p, 0.5))); } K.push(frac(Math.pow(p, 1 / 3))); n++; }
+      p++;
+    }
+    return function (msg) {                       /* array de bytes -> array de bytes */
+      var h = H0.slice(), l = msg.length, w = new Array(64), m = msg.slice();
+      m.push(0x80); while (m.length % 64 !== 56) { m.push(0); }
+      var bits = l * 8; for (i = 7; i >= 0; i--) { m.push(i > 3 ? 0 : (bits >>> (i * 8)) & 255); }
+      for (var o = 0; o < m.length; o += 64) {
+        for (i = 0; i < 16; i++) { w[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3]; }
+        for (i = 16; i < 64; i++) {
+          var a0 = w[i - 15], a1 = w[i - 2];
+          var s0 = ((a0 >>> 7) | (a0 << 25)) ^ ((a0 >>> 18) | (a0 << 14)) ^ (a0 >>> 3);
+          var s1 = ((a1 >>> 17) | (a1 << 15)) ^ ((a1 >>> 19) | (a1 << 13)) ^ (a1 >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+        for (i = 0; i < 64; i++) {
+          var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+          var t1 = (hh + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+          var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+          var t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+        h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+      }
+      var r = []; for (i = 0; i < 8; i++) { r.push((h[i] >>> 24) & 255, (h[i] >>> 16) & 255, (h[i] >>> 8) & 255, h[i] & 255); }
+      return r;
+    };
+  })();
+
+  function bytes(s) { var r = [], k; for (k = 0; k < s.length; k++) { r.push(s.charCodeAt(k) & 255); } return r; }
+  function hex(a) { var s = '', k; for (k = 0; k < a.length; k++) { s += (a[k] < 16 ? '0' : '') + a[k].toString(16); } return s; }
+  function derive(digits) {
+    var d = bytes(digits), h = sha(bytes(SALT + digits)), k;
+    for (k = 1; k < ITER; k++) { h = sha(h.concat(d)); }
+    return hex(h);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), key = $('key'), go = $('go'), reply = $('reply'), tries = $('tries'), seq = $('sequence');
+  var locked = $('locked'), doc = $('doc'), gate = $('gate');
+  var frame = $('frame'), door = $('door'), dial = $('dial'), boltsBox = $('bolts'), ledsBox = $('leds');
+  var statusEl = $('status'), barstate = $('barstate'), flash = $('flash');
+  var n = 0, busy = false, sent = false, dialRot = 0, lastLen = 0;
+
+  var REFUSALS = ['A tranca não cede.', 'Os pinos não se alinham.', 'Nada gira.', 'A câmara permanece fechada.'];
+
+  /* ---- monta as peças da porta ---- */
+  var k, el;
+  for (k = 0; k < 24; k++) {                       /* rebites */
+    el = document.createElement('span'); el.className = 'spoke rivet';
+    el.style.transform = 'rotate(' + (k * 15) + 'deg)'; door.appendChild(el);
+  }
+  for (k = 0; k < 10; k++) {                       /* números do mostrador */
+    el = document.createElement('span'); el.className = 'num';
+    el.style.transform = 'rotate(' + (k * 36) + 'deg)';
+    el.innerHTML = '<b>' + k + '</b>'; dial.appendChild(el);
+  }
+  var BOLT_ANGLES = [-62, -21, 21, 62], bolts = [];   /* 4 pinos, do lado oposto à dobradiça */
+  boltsBox.className = '';
+  BOLT_ANGLES.forEach(function (a) {
+    var b = document.createElement('div'); b.className = 'bolt';
+    var i = document.createElement('i'); i.style.setProperty('--a', a + 'deg');
+    b.appendChild(i); door.insertBefore(b, door.firstChild); bolts.push(b);
+  });
+  for (k = 0; k < 11; k++) {                       /* leds */
+    if (k === 3 || k === 6 || k === 9) { el = document.createElement('span'); el.className = 'sep'; ledsBox.appendChild(el); }
+    el = document.createElement('span'); el.setAttribute('data-led', ''); ledsBox.appendChild(el);
+  }
+  var leds = ledsBox.querySelectorAll('[data-led]');
+
+  function paintLeds(len) {
+    for (var i = 0; i < leds.length; i++) { leds[i].classList.toggle('on', i < len); }
+  }
+  function turnDial(digit, len) {
+    var dir = (len % 2) ? 1 : -1;                  /* alterna o sentido, como num segredo de verdade */
+    var base = Math.round(dialRot / 360) * 360 + dir * 360;
+    dialRot = base - digit * 36;
+    dial.style.transform = 'rotate(' + dialRot + 'deg)';
+  }
+
+  /* máscara 000.000.000-00 */
+  key.addEventListener('input', function () {
+    var d = key.value.replace(/\D/g, '').slice(0, 11), o = d;
+    if (d.length > 9) { o = d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9); }
+    else if (d.length > 6) { o = d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6); }
+    else if (d.length > 3) { o = d.slice(0, 3) + '.' + d.slice(3); }
+    key.value = o;
+    ledsBox.classList.remove('bad');
+    if (d.length > lastLen) { turnDial(+d.charAt(d.length - 1), d.length); }
+    else if (d.length < lastLen) { dialRot -= 18; dial.style.transform = 'rotate(' + dialRot + 'deg)'; }
+    lastLen = d.length; paintLeds(d.length);
+  });
+
+  function notify() {
+    if (sent || !ALERT_URLS.length) { return; }
+    sent = true;
+    var msg = 'COFRE ABERTO! A Thata acertou a chave em ' + new Date().toLocaleString('pt-BR') + '.';
+    /* dispara por três caminhos ao mesmo tempo: se um for bloqueado (CSP, bloqueador, navegador), outro passa.
+       O canarytoken só precisa de UM acesso; acessos repetidos no mesmo minuto não geram e-mails a mais. */
+    ALERT_URLS.forEach(function (u) {
+      var url = u.replace('{MSG}', encodeURIComponent(msg));
+      var bust = url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+      try { var img = new Image(); img.referrerPolicy = 'no-referrer'; img.src = bust; window.__cofreBeacon = img; } catch (e) {}
+      try { if (navigator.sendBeacon) { navigator.sendBeacon(url); } } catch (e) {}
+      try { var f = fetch(url, { mode: 'no-cors', keepalive: true, cache: 'no-store', referrerPolicy: 'no-referrer' });
+            if (f && f.catch) { f.catch(function () {}); } } catch (e) {}
+    });
+  }
+
+  function open() {
+    locked.hidden = true; seq.hidden = false;
+    frame.classList.remove('busy', 'locked'); frame.classList.add('ok');
+    ledsBox.classList.add('good');
+    statusEl.textContent = 'LIBERANDO'; barstate.textContent = 'LIBERANDO';
+    var steps = ['VERIFICANDO CHAVE...', 'PINO 1/4 ........ ALINHADO', 'PINO 2/4 ........ ALINHADO', 'PINO 3/4 ........ ALINHADO', 'PINO 4/4 ........ ALINHADO', 'TRANCA LIBERADA'];
+    var i = 0;
+    (function next() {
+      var p = document.createElement('p'); p.textContent = steps[i]; if (i === steps.length - 1) { p.className = 'ok'; }
+      seq.appendChild(p);
+      if (i >= 1 && i <= 4) { bolts[i - 1].classList.add('out'); }   /* cada pino recolhe na sua linha */
+      i++;
+      if (i < steps.length) { window.setTimeout(next, 650); }
+      else {
+        notify();
+        statusEl.textContent = 'ABERTO'; barstate.textContent = 'LIVRE';
+        document.body.classList.add('opened');
+        frame.classList.add('unlock');                               /* gira a manopla */
+        window.setTimeout(function () { frame.classList.add('swing'); }, 1100);   /* porta abre */
+        window.setTimeout(function () { flash.classList.add('go'); }, 2700);
+        window.setTimeout(function () {
+          gate.hidden = true; doc.hidden = false;
+          try { doc.focus({ preventScroll: true }); } catch (e) {}
+          window.scrollTo(0, 0);
+        }, 3050);
+      }
+    })();
+  }
+
+  function attempt() {
+    if (busy) { return; }
+    var d = key.value.replace(/\D/g, '');
+    if (d.length !== 11) { reply.textContent = 'A chave tem onze dígitos.'; return; }
+    busy = true; go.disabled = true; reply.textContent = 'VERIFICANDO...';
+    frame.classList.remove('deny'); frame.classList.add('busy'); dial.classList.add('spin');
+    window.setTimeout(function () {                 /* deixa o aviso pintar antes do cálculo */
+      var ok = (derive(d) === TARGET);
+      dial.classList.remove('spin');
+      if (ok) { reply.textContent = ''; dial.style.transform = 'rotate(' + (dialRot = Math.round(dialRot / 360) * 360) + 'deg)'; open(); return; }
+      n++; tries.textContent = 'TENTATIVAS: ' + n;
+      reply.textContent = REFUSALS[(n - 1) % REFUSALS.length];
+      frame.classList.remove('busy'); void frame.offsetWidth; frame.classList.add('deny');
+      ledsBox.classList.add('bad');
+      dialRot -= 540; dial.style.transform = 'rotate(' + dialRot + 'deg)';   /* o mostrador volta, rejeitando */
+      busy = false; go.disabled = false; key.focus(); key.select();
+    }, 60);
+  }
+  frame.addEventListener('animationend', function (e) { if (e.animationName === 'refuse') { frame.classList.remove('deny'); } });
+  form.addEventListener('submit', function (e) { e.preventDefault(); attempt(); });
+  go.addEventListener('click', function (e) { e.preventDefault(); attempt(); });
+  key.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
+  key.focus();
+})();
+</script>
+</body>
+</html>
