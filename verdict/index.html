@@ -269,11 +269,22 @@ button{-webkit-appearance:none;appearance:none;touch-action:manipulation;pointer
   'use strict';
 
   /* Narrative puzzle gate. This is not security: the check is local and
-     nothing is sent, stored or logged. */
-  var ACCEPTED = 'witness';
+     nothing is sent, stored or logged. The accepted phrase is represented
+     by its SHA-256 digest instead of appearing in plaintext. */
+  var ACCEPTED_HASH = 'ba1c566a4bad288c22a0b7511458c92ca5822cd41632e51806e9ea75ed12d13d';
 
-  function matches(value) {
-    return String(value).trim().toLowerCase() === ACCEPTED;
+  async function matches(value) {
+    var normalized = String(value).trim().toLowerCase();
+    var data = new TextEncoder().encode(normalized);
+    var digest = await crypto.subtle.digest('SHA-256', data);
+
+    var hash = Array.from(new Uint8Array(digest))
+      .map(function (byte) {
+        return byte.toString(16).padStart(2, '0');
+      })
+      .join('');
+
+    return hash === ACCEPTED_HASH;
   }
 
   var form     = document.getElementById('form');
@@ -289,6 +300,7 @@ button{-webkit-appearance:none;appearance:none;touch-action:manipulation;pointer
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var step    = reduced ? 0 : 900;
   var busy    = false;
+  var checking = false;
 
   var refusals = [
     'The archive remains silent.',
@@ -375,20 +387,35 @@ button{-webkit-appearance:none;appearance:none;touch-action:manipulation;pointer
     next();
   }
 
-  function attempt(e) {
+  async function attempt(e) {
     if (e) { e.preventDefault(); }
-    if (busy) { return; }
-    if (matches(input.value)) { recover(); } else { refuse(); }
+    if (busy || checking) { return; }
+
+    checking = true;
+    button.disabled = true;
+    input.disabled = true;
+    reply.textContent = '';
+
+    var valid = false;
+    try {
+      valid = await matches(input.value);
+    } catch (error) {
+      reply.textContent = 'The archive could not verify this record.';
+    }
+
+    checking = false;
+
+    if (valid) {
+      recover();
+    } else {
+      button.disabled = false;
+      input.disabled = false;
+      if (!reply.textContent) { refuse(); }
+      input.focus();
+    }
   }
 
-  /* A click on the button, ENTER in the field and a plain form submit all end
-     up in attempt(). Each handler cancels the default action, so the form can
-     never fall through to a native submit (page reload with the typed value
-     in the URL). */
-  button.addEventListener('click', attempt);
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.keyCode === 13) { attempt(e); }
-  });
+  /* The form submit event handles both button clicks and ENTER. */
   form.addEventListener('submit', attempt);
 
   input.addEventListener('input', function () { reply.textContent = ''; });
