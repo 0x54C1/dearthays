@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>INCIDENTE 1984</title>
+<script>
+/* Entrada "tela ligando": marca a página como "boot" antes da primeira pintura (sem flash do conteúdo).
+   Sem JS, com movimento reduzido, ou ao voltar pelo histórico, tudo aparece de imediato. */
+(function(){
+  var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+  var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(rm||(n&&n.type==='back_forward'))return;
+  document.documentElement.className+=' boot';
+})();
+</script>
 <style>
 :root{
   --bg:#080600;--fg:#e0b258;--hi:#ffe2a0;--dim:#a7823a;--acc:#ffb000;--warn:#ffd04a;--alert:#ff7a5a;
@@ -140,6 +150,33 @@ button.linkbtn.done .count{color:var(--dim)}
 .note .tag{display:block;margin-bottom:.15rem;color:var(--dim);font-size:11.5px;letter-spacing:.12em}
 .note .tag::before{content:"░▒ ";content:"░▒ " / ""}
 @keyframes scan{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* ---- entrada: a tela liga, o cofre de evidências é listado, o documento se monta ---- */
+.boot body>.bar,.boot body>.ascii,.boot body>.sys,.boot body>.lsx,.boot .sheet,
+.boot .head h1,.boot dt,.boot dd,.boot .seal,.boot .report p,.boot blockquote p,
+.boot .exhibit,.boot .exhibit .label,.boot .exhibit .name,.boot #dl,.boot .notes-link,.boot .foot{visibility:hidden}
+.boot .on{visibility:visible !important}
+.r{visibility:hidden}                      /* ainda não digitado: reserva espaço, sem saltos */
+.lsx .bl{display:block}
+.lsx .bl.warn{color:var(--warn)}
+.pop{animation:pop .5s steps(1,end) 1}
+.fadein{animation:fadein 1.6s ease-out 1 both}
+.fadequick{animation:fadein .6s ease-out 1 both}
+.exhibit.on{animation:pop .6s steps(1,end) 1}
+
+/* tela ligando: um traço de fósforo abre na horizontal e vira imagem */
+#pwr{position:fixed;inset:0;z-index:8;pointer-events:none;background:#000;display:flex;align-items:center;justify-content:center;
+  animation:pwrbg 1.3s linear 1 forwards}
+#pwr i{display:block;width:0;height:2px;background:var(--hi);box-shadow:0 0 14px 3px var(--acc);
+  animation:pwrline 1.3s ease-out 1 forwards}
+@keyframes pwrline{0%{width:0;height:2px;opacity:1}28%{width:100%;height:2px;opacity:1}
+  55%{width:100%;height:100vh;opacity:.26}100%{width:100%;height:100vh;opacity:0}}
+@keyframes pwrbg{0%,38%{opacity:1}100%{opacity:0}}
+
+.bootskip{position:fixed;right:clamp(.9rem,3vw,2rem);bottom:1rem;margin:0;z-index:11;color:var(--dim);
+  font-size:12px;letter-spacing:.1em;pointer-events:none;text-shadow:none;font-family:var(--mono)}
+@keyframes pop{0%{opacity:0}25%{opacity:.5}40%{opacity:.12}60%{opacity:.8}100%{opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -337,6 +374,192 @@ total 1    (3 entries unreadable)</p>
     shown += 1;
     paint();
   });
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  if (!/\bboot\b/.test(root.className)) { return; }
+
+  /* ritmo geral: 1 = ~32 s no total, 0.75 = ~24 s, 1.5 = bem mais lento, 0.5 = rápido */
+  var LAZY = 0.75;
+
+  var skipped = false, finished = false, pend = [];
+  var cur = document.createElement('span'); cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true');
+
+  function wait(ms) {
+    return new Promise(function (res) {
+      if (skipped) { res(); return; }
+      var id = window.setTimeout(function () { res(); }, ms * LAZY);
+      pend.push({ id: id, res: res });
+    });
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function q(s, all) { return all ? Array.prototype.slice.call(document.querySelectorAll(s)) : document.querySelector(s); }
+  function show(el, cls) { el.classList.add('on'); if (cls) { el.classList.add(cls); } }
+
+  /* texto digitado: <t>(já digitado)</t><r>(ainda oculto)</r> */
+  function prep(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], pairs = [], n;
+    while ((n = w.nextNode())) { if (n.nodeValue.replace(/\s+/g, '') !== '') { nodes.push(n); } }
+    nodes.forEach(function (tn) {
+      var t = document.createElement('span'), r = document.createElement('span');
+      t.className = 't'; r.className = 'r'; r._t = t; r.textContent = tn.nodeValue;
+      tn.parentNode.replaceChild(r, tn); r.parentNode.insertBefore(t, r);
+      pairs.push({ t: t, r: r });
+    });
+    return pairs;
+  }
+  async function typePairs(pairs, o) {
+    var line = 0, p, ch, rest, cfg, sp, d;
+    for (var k = 0; k < pairs.length; k++) {
+      p = pairs[k];
+      p.r.parentNode.insertBefore(cur, p.r);
+      while (p.r.textContent.length) {
+        if (skipped) { return; }
+        rest = p.r.textContent; ch = rest.charAt(0);
+        cfg = o.lines && o.lines[line]; sp = cfg ? cfg.speed : o.speed;
+        p.t.textContent += ch; p.r.textContent = rest.slice(1);
+        if (ch === '\n') { if (cfg && cfg.pause) { await wait(cfg.pause); } line++; continue; }
+        if (sp === 0) { continue; }
+        d = sp * rnd(0.6, 1.5); if (ch === ' ') { d *= 0.6; }
+        await wait(d);
+      }
+    }
+    if (cur.parentNode) { cur.parentNode.removeChild(cur); }
+  }
+  async function type(el, o) { var pairs = prep(el); show(el); await typePairs(pairs, o); }
+
+  /* ---- a tela ligando ---- */
+  var pwr = document.createElement('div'); pwr.id = 'pwr'; pwr.setAttribute('aria-hidden', 'true');
+  pwr.appendChild(document.createElement('i')); document.body.appendChild(pwr);
+  window.setTimeout(function () { if (pwr.parentNode) { pwr.parentNode.removeChild(pwr); } }, 1500);
+
+  /* ---- listagem do cofre (decorativa): o arquivo legível e três entradas ilegíveis ---- */
+  var sys = q('body>.sys');
+  var ls = document.createElement('pre');
+  ls.className = 'sys lsx'; ls.setAttribute('aria-hidden', 'true');
+  sys.parentNode.insertBefore(ls, sys.nextSibling);
+  var LS = [
+    { text: '-rw-r--r--  1 archivist  node07    7.3K Nov  5 03:58 recovered-logs.txt' },
+    { text: '?---------  ? ?          ?            ?            ? ????????????', bad: true },
+    { text: '?---------  ? ?          ?            ?            ? ????????????', bad: true },
+    { text: '?---------  ? ?          ?            ?            ? ????????????', bad: true }
+  ];
+  var rows = LS.map(function (L) {
+    var row = document.createElement('span'); row.className = 'bl' + (L.bad ? ' warn' : '');
+    var t = document.createElement('span'), r = document.createElement('span');
+    t.className = 't'; r.className = 'r'; r._t = t; r.textContent = L.text;
+    row.appendChild(t); row.appendChild(r); ls.appendChild(row);
+    return { t: t, r: r, L: L };
+  });
+  async function typeRow(x, speed) {
+    x.r.parentNode.insertBefore(cur, x.r);
+    while (x.r.textContent.length) {
+      if (skipped) { return; }
+      x.t.textContent += x.r.textContent.charAt(0); x.r.textContent = x.r.textContent.slice(1);
+      await wait(speed * rnd(0.6, 1.4));
+    }
+  }
+  /* as entradas ilegíveis "tremem" antes de se assentarem em '?' */
+  async function scramble() {
+    var G = '?#%&@$!*', bad = rows.filter(function (x) { return x.L.bad; });
+    for (var tick = 0; tick < 16; tick++) {
+      if (skipped) { return; }
+      bad.forEach(function (x) {
+        x.t.textContent = x.L.text.replace(/\?/g, function () { return G.charAt((Math.random() * G.length) | 0); });
+      });
+      await wait(90);
+    }
+    bad.forEach(function (x) { x.t.textContent = x.L.text; });
+  }
+
+  /* ---- fim (natural ou pulo): tudo no estado final ---- */
+  function finish() {
+    if (finished) { return; }
+    finished = true; skipped = true;
+    pend.forEach(function (x) { window.clearTimeout(x.id); x.res(); }); pend = [];
+    if (cur.parentNode) { cur.parentNode.removeChild(cur); }
+    q('.r', true).forEach(function (r) {
+      if (r._t) { r._t.textContent += r.textContent; }
+      r.parentNode.removeChild(r);
+    });
+    rows.forEach(function (x) { x.t.textContent = x.L.text; });
+    if (pwr.parentNode) { pwr.parentNode.removeChild(pwr); }
+    root.className = root.className.replace(/\bboot\b/, '').replace(/\s+/g, ' ').trim();
+    if (hint.parentNode) { hint.parentNode.removeChild(hint); }
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('click', finish);
+  }
+  function onKey(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) { return; }
+    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta' || e.key === 'Tab') { return; }
+    finish();
+  }
+  var hint = document.createElement('p');
+  hint.className = 'bootskip'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'ESC ou clique: pular';
+  document.body.appendChild(hint);
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('click', finish);
+  window.setTimeout(finish, 120000);                              /* rede de segurança */
+
+  /* ---- a sequência ---- */
+  async function run() {
+    var sheet = q('.sheet'), headDl = q('.head dl'), exDl = q('.exhibit dl'), i;
+
+    await wait(1300);                                             /* a tela ligando */
+    show(q('body>.bar'), 'pop');                                  await wait(550);
+    show(q('body>.ascii'), 'pop');                                await wait(700);
+
+    /* quem digita é lento; a máquina responde de uma vez */
+    await type(sys, { speed: 70, lines: [{ speed: 70, pause: 800 }, { speed: 95, pause: 1000 }, { speed: 0 }] });
+    if (skipped) { return; }
+    await wait(500);
+    show(ls);
+    await typeRow(rows[0], 11);                                   await wait(700);
+    for (i = 1; i < rows.length; i++) { await typeRow(rows[i], 8); await wait(150); }
+    if (cur.parentNode) { cur.parentNode.removeChild(cur); }
+    await scramble();
+    await wait(1100);
+    if (skipped) { return; }
+
+    /* o registro do incidente */
+    show(sheet, 'pop');                                           await wait(700);
+    show(q('.head h1'), 'fadequick');                             await wait(700);
+    show(q('.seal'), 'fadein');                                   await wait(500);
+    var kids = Array.prototype.slice.call(headDl.children);
+    for (i = 0; i < kids.length; i += 2) {
+      show(kids[i], 'fadequick'); if (kids[i + 1]) { show(kids[i + 1], 'fadequick'); }
+      await wait(520); if (skipped) { return; }
+    }
+    await wait(700);
+
+    var rp = q('.report p', true);
+    for (i = 0; i < rp.length; i++) { show(rp[i], 'fadein'); await wait(1700); if (skipped) { return; } }
+    await wait(400);
+    var bq = q('blockquote p', true);
+    for (i = 0; i < bq.length; i++) { show(bq[i], 'fadein'); await wait(2300); if (skipped) { return; } }
+    await wait(500);
+
+    /* a prova */
+    show(q('.exhibit'));                                          await wait(800);
+    show(q('.exhibit .label'), 'fadequick');                      await wait(700);
+    await type(q('.exhibit .name'), { speed: 38 });
+    await wait(400);
+    kids = Array.prototype.slice.call(exDl.children);
+    for (i = 0; i < kids.length; i += 2) {
+      show(kids[i], 'fadequick'); if (kids[i + 1]) { show(kids[i + 1], 'fadequick'); }
+      await wait(450); if (skipped) { return; }
+    }
+    await wait(500);
+    show(q('#dl'), 'pop');                                        await wait(1100);
+
+    show(q('.notes-link'), 'fadein');                             await wait(1300);
+    show(q('.foot'), 'fadein');                                   await wait(1200);
+  }
+  run().then(finish, finish);
 })();
 </script>
 
