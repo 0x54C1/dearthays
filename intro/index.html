@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>NODE 07</title>
+<script>
+/* Entrada "lazy": marca a página como "boot" antes da primeira pintura (sem flash do conteúdo).
+   Sem JS, com movimento reduzido, ou ao voltar pelo histórico, tudo aparece de imediato. */
+(function(){
+  var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+  var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(rm||(n&&n.type==='back_forward'))return;
+  document.documentElement.className+=' boot';
+})();
+</script>
 <style>
 :root{
   --bg:#040704;--fg:#9fe0b4;--hi:#e2fbe9;--dim:#5fa27a;--acc:#4cf08a;--warn:#ffb000;--alert:#ff7a6a;
@@ -128,6 +138,25 @@ main{flex:1;padding:1.2rem 0 2rem}
 .residue{margin:1.8rem 0 0;color:transparent;text-shadow:none;user-select:text;-webkit-user-select:text;letter-spacing:.04em}
 .residue span{display:block;text-shadow:none}
 .prompt{margin:1.2rem 0 0;color:var(--dim);font-size:12.5px;user-select:none}
+
+/* ---- entrada lazy: o terminal "liga" e o registro é lido aos poucos ---- */
+.boot body>header,.boot body>.ascii,.boot body>.sys,.boot body>footer,
+.boot .mark,.boot .status,.boot .lines p,.boot .redacted i,.boot .prompt{visibility:hidden}
+.boot .on{visibility:visible !important}
+.boot .status .cursor{visibility:hidden}
+.boot .status.done .cursor{visibility:visible}
+.r{visibility:hidden}                      /* o que ainda não foi digitado: reserva espaço, sem saltos */
+.pop{animation:pop .5s steps(1,end) 1}
+.fadein{animation:fadein 1.6s ease-out 1 both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.redacted i.on{animation:sweep .7s steps(16,end) 1}
+.bootlog{margin-top:-.6rem}
+.bootlog .bl{display:block}
+.bootlog .bl.warn{color:var(--warn)}
+.bootskip{position:fixed;right:clamp(.9rem,3vw,2rem);bottom:1rem;margin:0;z-index:11;color:var(--dim);
+  font-size:12px;letter-spacing:.1em;pointer-events:none;text-shadow:none;font-family:var(--mono)}
+@keyframes pop{0%{opacity:0}25%{opacity:.5}40%{opacity:.12}60%{opacity:.8}100%{opacity:1}}
+@keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 </style>
 </head>
 <body>
@@ -172,6 +201,205 @@ Last login: Mon Nov  4 23:58:03 on tty1</p>
   <p style="color:yellow">A verdade nem sempre se mostra. Às vezes, é preciso revelá-la.</p>
   <small>INTEGRIDADE NÃO VERIFICADA</small>
 </footer>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  if (!/\bboot\b/.test(root.className)) { return; }
+
+  /* ritmo geral: 1 = ~44 s no total, 0.75 = ~33 s, 1.5 = bem mais lento, 0.5 = rápido */
+  var LAZY = 0.75;
+
+  var skipped = false, finished = false, pend = [];
+  var cur = document.createElement('span'); cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true');
+
+  function wait(ms) {
+    return new Promise(function (res) {
+      if (skipped) { res(); return; }
+      var id = window.setTimeout(function () { res(); }, ms * LAZY);
+      pend.push({ id: id, res: res });
+    });
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  /* troca cada trecho de texto por <t>(já digitado)</t><r>(ainda oculto)</r> */
+  function prep(el) {
+    var pairs = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = w.nextNode())) { if (n.nodeValue.replace(/\s+/g, '') !== '') { nodes.push(n); } }
+    nodes.forEach(function (tn) {
+      var t = document.createElement('span'), r = document.createElement('span');
+      t.className = 't'; r.className = 'r'; r._t = t; r.textContent = tn.nodeValue;
+      tn.parentNode.replaceChild(r, tn); r.parentNode.insertBefore(t, r);
+      pairs.push({ t: t, r: r });
+    });
+    return pairs;
+  }
+  function show(el, cls) { el.classList.add('on'); if (cls) { el.classList.add(cls); } }
+
+  /* digita um elemento; speed = ms por caractere (0 = a linha inteira de uma vez) */
+  async function type(el, o) {
+    o = o || {};
+    var pairs = prep(el), speed = o.speed == null ? 40 : o.speed, line = 0, p, ch, d, rest;
+    show(el);
+    for (var k = 0; k < pairs.length; k++) {
+      p = pairs[k];
+      p.r.parentNode.insertBefore(cur, p.r);
+      while (p.r.textContent.length) {
+        if (skipped) { return; }
+        rest = p.r.textContent; ch = rest.charAt(0);
+        var cfg = o.lines && o.lines[line];
+        var sp = cfg ? cfg.speed : speed;
+        p.t.textContent += ch; p.r.textContent = rest.slice(1);
+        if (ch === '\n') { if (cfg && cfg.pause) { await wait(cfg.pause); } line++; continue; }
+        if (sp === 0) { continue; }
+        d = sp * rnd(0.6, 1.5);
+        if (ch === ' ') { d *= 0.6; }
+        if (ch === '.' || ch === '!' || ch === '?') { d += sp * 5; }
+        else if (ch === ',' || ch === ';' || ch === ':') { d += sp * 2.5; }
+        await wait(d);
+      }
+    }
+    if (cur.parentNode) { cur.parentNode.removeChild(cur); }
+  }
+
+  /* ---- elementos ---- */
+  var header = document.querySelector('body>header');
+  var ascii  = document.querySelector('body>.ascii');
+  var modem  = document.querySelector('body>.sys');
+  var mark   = document.querySelector('.mark');
+  var status = document.querySelector('.status');
+  var lines  = Array.prototype.slice.call(document.querySelectorAll('.lines p'));
+  var bars   = Array.prototype.slice.call(document.querySelectorAll('.redacted i'));
+  var prompt = document.querySelector('.prompt');
+  var footer = document.querySelector('body>footer');
+
+  /* log de leitura do disco (decorativo), criado só quando a entrada lazy está ativa */
+  var log = document.createElement('pre');
+  log.className = 'sys bootlog'; log.setAttribute('aria-hidden', 'true');
+  modem.parentNode.insertBefore(log, modem.nextSibling);
+  var BAR = 20;
+  function barText(p) {
+    var f = Math.round(BAR * p / 100), s = '', i;
+    for (i = 0; i < BAR; i++) { s += i < f ? '#' : '.'; }
+    var pc = String(Math.round(p)); while (pc.length < 3) { pc = ' ' + pc; }
+    return '> reading record  [' + s + ']' + pc + '%';
+  }
+  var LOG = [
+    { text: '> checking media ........ ok' },
+    { text: '> mounting /archive/0007-A' },
+    { text: barText(0), bar: true },
+    { text: '> sector 0x3C unreadable -- retrying (2/3)', warn: true },
+    { text: '> record partially recovered' }
+  ];
+  var logRows = LOG.map(function (L) {
+    var row = document.createElement('span'); row.className = 'bl' + (L.warn ? ' warn' : '');
+    var t = document.createElement('span'), r = document.createElement('span');
+    t.className = 't'; r.className = 'r'; r._t = t; r.textContent = L.text;
+    row.appendChild(t); row.appendChild(r); log.appendChild(row);
+    return { row: row, t: t, r: r, L: L };
+  });
+  async function typeRow(x, speed) {
+    x.r.parentNode.insertBefore(cur, x.r);
+    while (x.r.textContent.length) {
+      if (skipped) { return; }
+      x.t.textContent += x.r.textContent.charAt(0); x.r.textContent = x.r.textContent.slice(1);
+      await wait(speed * rnd(0.6, 1.4));
+    }
+  }
+  async function runBar(row, from, to, steps) {
+    for (var i = 1; i <= steps; i++) {
+      if (skipped) { return; }
+      var p = from + (to - from) * i / steps + rnd(-2, 2);
+      row.t.textContent = barText(Math.max(0, Math.min(100, i === steps ? to : p)));
+      row.r.textContent = '';
+      await wait(rnd(120, 380));
+    }
+  }
+
+  /* ---- chegar ao estado final (fim natural ou pulo) ---- */
+  function finish() {
+    if (finished) { return; }
+    finished = true;
+    skipped = true;
+    pend.forEach(function (x) { window.clearTimeout(x.id); x.res(); });
+    pend = [];
+    if (cur.parentNode) { cur.parentNode.removeChild(cur); }
+    Array.prototype.slice.call(document.querySelectorAll('.r')).forEach(function (r) {
+      if (r._t) { r._t.textContent += r.textContent; }
+      r.parentNode.removeChild(r);
+    });
+    var last = logRows[2]; if (last) { last.t.textContent = barText(100); }
+    root.className = root.className.replace(/\bboot\b/, '').replace(/\s+/g, ' ').trim();
+    if (hint.parentNode) { hint.parentNode.removeChild(hint); }
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('click', onClick);
+  }
+  function onKey(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) { return; }          /* Ctrl+A etc. continuam livres */
+    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta' || e.key === 'Tab') { return; }
+    finish();
+  }
+  function onClick() { finish(); }
+  var hint = document.createElement('p');
+  hint.className = 'bootskip'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'ESC ou clique: pular';
+  document.body.appendChild(hint);
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('click', onClick);
+  window.setTimeout(finish, 120000);                              /* rede de segurança */
+
+  /* ---- a sequência ---- */
+  async function run() {
+    await wait(900);
+    show(header, 'pop');                                  await wait(550);
+    show(ascii, 'pop');                                   await wait(700);
+
+    /* modem: quem digita é lento, quem responde é imediato */
+    await type(modem, { lines: [
+      { speed: 85, pause: 2300 },     /* ATDT ... (discando) */
+      { speed: 0,  pause: 800 },      /* CONNECT */
+      { speed: 120, pause: 600 },     /* login: guest */
+      { speed: 0 }                    /* Last login */
+    ] });
+    if (skipped) { return; }
+    await wait(700);
+
+    /* leitura do disco */
+    show(log);
+    await typeRow(logRows[0], 22); await wait(450);
+    await typeRow(logRows[1], 22); await wait(500);
+    await typeRow(logRows[2], 12);
+    await runBar(logRows[2], 0, 58, 7);
+    await wait(500);
+    await typeRow(logRows[3], 22);
+    await wait(1500);
+    await runBar(logRows[2], 58, 100, 6);
+    await wait(350);
+    await typeRow(logRows[4], 22);
+    if (cur.parentNode) { cur.parentNode.removeChild(cur); }
+    if (skipped) { return; }
+    await wait(1100);
+
+    /* o conteúdo da fase */
+    show(mark, 'pop');                                    await wait(600);
+    await type(status, { speed: 75 });
+    if (skipped) { return; }
+    status.classList.add('done');                         await wait(900);
+    for (var i = 0; i < lines.length; i++) {
+      show(lines[i], 'fadein');                           /* aparece em fade, sem digitação */
+      await wait(i === lines.length - 2 ? 2300 : 1900);
+      if (skipped) { return; }
+    }
+    for (var b = 0; b < bars.length; b++) { show(bars[b]); await wait(520); }
+    await wait(600);
+    await type(prompt, { speed: 70 });
+    await wait(600);
+    show(footer, 'pop');
+    await wait(900);
+  }
+  run().then(finish, finish);
+})();
+</script>
 
 </body>
 </html>
