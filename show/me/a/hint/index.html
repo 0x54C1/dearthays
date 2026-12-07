@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TERMINAL DE DICAS // NÓ 07</title>
+<style>
+:root{
+  --bg:#050605;--fg:#bcc3bd;--hi:#f4f4ef;--dim:#7d8a84;--acc:#d9e1da;--phos:#9dffb8;
+  --warn:#e8a838;--alert:#ff5a48;--gold:#ffcf6e;--glow:rgba(160,255,190,.28);--w:52rem;
+  --mono:"Perfect DOS VGA 437","Px437 IBM VGA 8x16",Monaco,"Lucida Console",Consolas,"DejaVu Sans Mono","Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+html::before{content:"";position:fixed;left:0;right:0;top:-140px;height:140px;pointer-events:none;z-index:9;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.05),transparent);animation:roll 7s linear infinite}
+body{margin:0;min-height:100vh;min-height:100svh;padding:clamp(1rem,3vw,2.2rem) clamp(.8rem,5vw,3.5rem) 3.5rem;
+  background:radial-gradient(ellipse 60% 45% at 50% 30%,rgba(255,190,90,.06),transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 35%,#151816,var(--bg) 80%);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.65;letter-spacing:.01em;
+  text-shadow:0 0 5px var(--glow);-webkit-font-smoothing:none;animation:boot .9s steps(1,end) 1;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:10}
+body::before{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+body::after{opacity:.1;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+::selection{background:var(--acc);color:#000;text-shadow:none}
+[hidden]{display:none !important}
+
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 1rem;align-items:center;max-width:var(--w);margin:0 auto 1rem;
+  padding:.15rem .6rem;background:var(--acc);color:#000;text-shadow:none;font-size:12.5px;letter-spacing:.06em}
+.bar .dot{display:inline-block;width:.6rem;height:.6rem;margin-left:.4rem;border-radius:50%;background:#2bd36b;box-shadow:0 0 6px #2bd36b;vertical-align:-.05em}
+.spent .bar .dot{background:var(--alert);box-shadow:0 0 6px var(--alert)}
+
+.sheet{position:relative;max-width:var(--w);margin:0 auto;padding:clamp(1.1rem,4vw,2.4rem);
+  background:linear-gradient(180deg,rgba(14,16,15,.82),rgba(8,9,8,.72));border:3px double var(--dim);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.sheet::after{content:"▒▓█▓▒░▒▒▓█▓▒░ ▓█▓░▒▒▓▓█▓▒░░ ▒▓█ ░▒▓▓█▓▒░ ▓▒░░";content:"▒▓█▓▒░▒▒▓█▓▒░ ▓█▓░▒▒▓▓█▓▒░░ ▒▓█ ░▒▓▓█▓▒░ ▓▒░░" / "";
+  display:block;margin-top:1.2rem;color:var(--dim);font-size:12px;overflow:hidden;white-space:nowrap;pointer-events:none;user-select:none}
+.head{padding-bottom:1rem;border-bottom:1px dashed var(--dim)}
+h1{margin:0 0 .9rem;font-size:16px;font-weight:400;letter-spacing:.14em;color:var(--hi);
+  animation:tear 7s steps(1,end) infinite;text-shadow:-1px 0 rgba(255,80,80,.55),1px 0 rgba(80,200,255,.45)}
+h1::before{content:"[ "}h1::after{content:" ]"}
+dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:0 1.2rem;font-size:13.5px}
+dt{color:var(--dim)}dt::after{content:":"}
+dd{margin:0}
+dd.flag{color:var(--warn)}dd.flag::before{content:"! "}
+dd.ok{color:var(--phos)}
+
+.intro{margin:1.6rem 0 0;max-width:60ch}
+.intro p{margin:0 0 .5rem}
+.intro .strong{color:var(--hi)}
+.intro .warn{color:var(--warn)}
+.intro .warn::before{content:"! "}
+
+/* ---- as três dicas ---- */
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.8rem 0 0}
+.slot{position:relative;display:flex;flex-direction:column;gap:.6rem;min-height:12.5rem;padding:1rem;text-align:left;
+  font:inherit;color:var(--fg);background:#000;border:1px solid var(--acc);cursor:pointer;text-shadow:inherit;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;transition:transform .15s,box-shadow .15s,opacity .4s,filter .4s;
+  box-shadow:5px 5px 0 #000,5px 5px 0 1px var(--dim)}
+.slot:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 #000,7px 7px 0 1px var(--acc)}
+.slot:focus-visible{outline:2px dashed var(--hi);outline-offset:4px}
+.slot .no{font-size:12px;letter-spacing:.16em;color:var(--dim)}
+.slot .ttl{font-size:16px;letter-spacing:.12em;color:var(--hi)}
+.slot .sub{font-size:13px;color:var(--fg);line-height:1.5}
+.slot .act{margin-top:auto;font-size:12px;letter-spacing:.14em;color:var(--phos)}
+.slot .act::before{content:"> "}
+.slot .seal{position:absolute;right:.8rem;top:.8rem;width:22px;height:22px;opacity:.75}
+.slot .seal *{fill:none;stroke:var(--acc);stroke-width:1.4}
+
+/* bloqueada */
+.slot:disabled{cursor:not-allowed;opacity:.42;filter:grayscale(1);box-shadow:none;border-style:dashed;border-color:var(--dim)}
+.slot:disabled .ttl{color:var(--dim)}
+.slot:disabled .sub{background:repeating-linear-gradient(135deg,rgba(125,138,132,.35) 0 2px,transparent 2px 5px);color:transparent;text-shadow:none;user-select:none}
+.slot:disabled .act{color:var(--alert)}
+.slot:disabled::after{content:"BLOQUEADA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);
+  padding:.1rem .7rem;border:2px solid var(--alert);color:var(--alert);font-size:13px;letter-spacing:.24em;text-shadow:none;background:rgba(0,0,0,.6)}
+/* a escolhida */
+.slot.chosen{opacity:1;filter:none;border:1px solid var(--gold);border-style:solid;box-shadow:0 0 0 1px rgba(255,207,110,.3),0 0 24px rgba(255,190,90,.15)}
+.slot.chosen .ttl{color:var(--gold)}
+.slot.chosen .sub{background:none;color:var(--fg);text-shadow:inherit}
+.slot.chosen .act{color:var(--gold)}
+.slot.chosen::after{content:none}
+.slot.chosen .seal *{stroke:var(--gold)}
+
+/* ---- confirmação ---- */
+.confirm{margin:1.6rem 0 0;padding:1rem 1.1rem;border:1px dashed var(--warn);background:rgba(232,168,56,.05);animation:scan .4s steps(16,end) 1}
+.confirm p{margin:0 0 .4rem;color:var(--hi)}
+.confirm p.small{color:var(--warn);font-size:13px}
+.row{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0 0}
+button.b{font:inherit;font-size:13.5px;letter-spacing:.1em;color:#000;background:var(--acc);border:1px solid var(--acc);padding:.5rem 1.05rem;cursor:pointer;
+  text-shadow:none;-webkit-appearance:none;appearance:none;touch-action:manipulation;box-shadow:4px 4px 0 #000,4px 4px 0 1px var(--dim)}
+button.b:hover{background:var(--hi)}
+button.b:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+button.b.ghost{background:#000;color:var(--acc)}
+button.b.ghost:hover{background:var(--acc);color:#000}
+button.b:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
+
+/* ---- a dica aberta ---- */
+.reveal{margin:1.8rem 0 0;padding:1.2rem 1.3rem;border:1px solid var(--gold);background:rgba(255,207,110,.035);
+  box-shadow:0 0 40px rgba(255,190,90,.08)}
+.reveal .tag{display:block;margin-bottom:.6rem;color:var(--gold);font-size:12px;letter-spacing:.16em}
+.reveal .tag::before{content:"░▒ "}
+.reveal .body{white-space:pre-wrap;color:var(--hi);max-width:62ch;min-height:3em}
+.reveal .body code{color:var(--phos)}
+.cursor{display:inline-block;width:.6em;height:1em;margin-left:.2em;vertical-align:-.15em;background:var(--phos);animation:blink 1.1s steps(1,end) infinite}
+
+.foot{margin-top:1.8rem;padding-top:.8rem;border-top:1px dashed var(--dim);display:flex;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap}
+.foot p{margin:0;font-size:13.5px}
+.foot small{font-size:12px;letter-spacing:.1em;color:var(--dim)}
+
+@keyframes boot{0%{opacity:0}8%{opacity:1}12%{opacity:.35}16%,100%{opacity:1}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 140px))}}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes tear{0%,92%,100%{transform:none}94%{transform:translateX(3px)}97%{transform:translateX(-2px)}}
+@keyframes scan{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+@media (max-width:700px){.slots{grid-template-columns:1fr}.slot{min-height:9rem}body{font-size:14px}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span>ARQUIVO DO SISTEMA // NÓ 07</span>
+  <span>TERMINAL DE DICAS &nbsp; CANAL: <b id="barstate" style="font-weight:400">ABERTO</b><i class="dot" aria-hidden="true"></i></span>
+</div>
+
+<article class="sheet">
+  <header class="head">
+    <h1>FRAGMENTO // DICAS DE RECUPERAÇÃO</h1>
+    <dl>
+      <dt>ARQUIVO</dt><dd>fragmento.txt</dd>
+      <dt>DICAS DISPONÍVEIS</dt><dd id="avail" class="ok">1 DE 3</dd>
+      <dt>CANAL</dt><dd id="chan" class="flag">USO ÚNICO</dd>
+    </dl>
+  </header>
+
+  <section class="intro" id="intro">
+    <p class="strong">O fragmento está trancado, mas a chave mora no próprio cabeçalho.</p>
+    <p>Este terminal guarda três dicas. O canal só aguenta transmitir <b>uma</b>.</p>
+    <p class="warn">Assim que você abrir uma, as outras duas se apagam. Pra sempre.</p>
+  </section>
+
+  <div class="slots" id="slots" role="group" aria-label="Dicas"></div>
+
+  <section class="confirm" id="confirm" hidden role="alertdialog" aria-labelledby="cq">
+    <p id="cq">Abrir a dica <b id="cname"></b>?</p>
+    <p class="small">As outras duas serão bloqueadas e não voltam, nem recarregando a página.</p>
+    <div class="row">
+      <button type="button" class="b" id="yes">[ ABRIR ESTA ]</button>
+      <button type="button" class="b ghost" id="no">[ VOLTAR ]</button>
+    </div>
+  </section>
+
+  <section class="reveal" id="reveal" hidden tabindex="-1" aria-live="polite">
+    <span class="tag" id="rtag"></span>
+    <div class="body" id="rbody"></div>
+  </section>
+
+  <footer class="foot">
+    <p id="footmsg">Escolha com calma. Leia o cabeçalho antes.</p>
+    <small>NÓ 07 // TRANSMISSÃO ÚNICA</small>
+  </footer>
+</article>
+
+<script>
+(function () {
+  'use strict';
+
+  /* As dicas ficam embaralhadas aqui para não aparecerem no "ver código-fonte".
+     Para trocar o texto, edite dicas.src.html e rode:  node gerar-dicas.js  */
+  var SLOTS = [
+    { no: 'DICA 01', ttl: 'O ALGORITMO', sub: 'Qual cifra trancou o fragmento, e como ela foi configurada.' },
+    { no: 'DICA 02', ttl: 'A CHAVE',     sub: 'Como transformar o que está no cabeçalho na chave de verdade.' },
+    { no: 'DICA 03', ttl: 'O CAMINHO',   sub: 'A ordem das camadas, de fora pra dentro, até a imagem.' }
+  ];
+  var SECRET = '64yNaZTm8fsqKA9u';
+  var HINTS = ["eRMZNBAcXi11PBVafnYvfWYtaOuOqKO8/+mEgMjFueWCm9qb+CoqGVYcdTIeWghJB0NBWWhHWomQhsWYiof7o9aH2P/Sg575rPxVGSwu2P0mZjRoQmdqZTRmJWmi6sSZ4uG227Hw8NSBmfHzn8pJv5VTFQIiSQ1NEkzmi05GI2Oak4QYTtmPqeX50dXs/LruBWTmLwJnbgMwAgAVUEIiYgJzY15vtLeSwdm2s5LamN2UgofP6InsDUMMU1hBRCVsAhpFfh1WHngpapOdrbn+/OOjq+7E6KCG2koMrDonSkx1ejEJPDl6WUBfeWlHVZuYw4PV2+2bgciRzcTfg4ql7RZFEikOut0zIDpaUT9UFFIFBieviOn//rCrvLjq+cuE7+W32fQtLVUMWTR8Eh8IUQdDQ0ote2ivkNHR39bEq4PWkNj1ydja87K5FhMyP9j7ZyMiZg05Iiw1cWR4rqfOguL295iy9PGcj5nW0+r0bzl0AwMCN0c=","dxMUMxwPG3xumpZTP9nyPCljdr6I6au/5Apk7Or5iN6/p/iVvZrXXE9ZJCkaWghdD0NDRC1EQYnUhpfC5eC64taj0vzI3J7z4O8UEDAoOzhjIwxOdFZGRR5dJWnvrs6P+fe+nbTo69nA3fC8/dtIGRAXSUseCAcMBUREDF9LJ23AwZb7noyMqOH3v46xuov9tbDiawg6PS0wOSQgbnwZTXYjcldy+a+Jxdm6/LS/ouOipvXi2+j6JX8nRQEOBG8tTFNkU3wUDCl2N//P8frUr6aw9avP8Prpo6n0+SpqWA3VviUeMDk2ClQZdn1NW9iIw9GCmO2Mg4yYzN3Ny8+o5VtSG3JdCr3/b3lUHHxyOmojbQ3BoumAg96KgOzlSUqMs6DjeDx5OxEAETAkHh4eXw8ORkc3CVuf1cmBg8+A7qWCnJfqyNye+bPttt1x","ZlYZKBhZGzEgOlRRfn46b2pjY67Nr6G+8em1vu6qj8m4p+XUp1NUOGEtFHxXOBpPA1UTAi3LqH6Qi5yYipmrLnBhl//Y2tf6svgHXL3ciXwoLWl/SHF6Y3BtYCyhpd2DqZndqLT0sJyvmeTp2ppIHU8DAwptDQtPGU9XTUhPJizX2pm/nNk9daCt0MTr9fe8o+PxJA6K5Gx6iuRseWMeDDMgZF49v7GOzZihs9+blciDkJ2L/syOD18EAK/IC3lsFRxaOxIAVDNsOTZV/6/2vablqP/CqcTclc6l6SJqaQ1ldmFPczlaWQNWcXVZU8qJw4OKiqSaztmdyIXaytDr6RZAFjcLHF4/bzRaHDFwK3toSQ2YiOm6vvG/pL6jqoSMlar13u8aNhlGWTM9BVoPSQIMB0V4RE/MwoyGiYae6uyFMASht//M8625Nx0sPy1oJuHBmQ1KZm0TYWQs56nDjeD295799/HSg9y1+dKaczl+D0cIIgcaTRRGVwwfBms+hpOFtJmYmr3z8JVeGQj72rSs6msvKD0pJn1lromYS34zPXNeb/mXkcGesPL18L6cl5bGxenGjg0QAAgNCA9mbBcRRXJPFR5yg7qa3LC287mm8AQ4jfn87fDs6e1h"];
+
+  var STORE = 'no07.fragmento.dica', COOKIE = 'no07_dica';
+
+  function unscramble(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) { out[i] = bin.charCodeAt(i) ^ SECRET.charCodeAt(i % SECRET.length) ^ (i * 7 & 255); }
+    return new TextDecoder().decode(out);
+  }
+
+  /* ---- trava persistente: localStorage + cookie, um restaura o outro ---- */
+  function readLock() {
+    var v = null;
+    try { v = localStorage.getItem(STORE); } catch (e) {}
+    if (!v) { var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE + '=([^;]*)')); if (m) { v = decodeURIComponent(m[1]); } }
+    if (!v) { return null; }
+    try { var o = JSON.parse(v); if (o && typeof o.id === 'number' && o.id >= 0 && o.id < SLOTS.length) { return o; } } catch (e) {}
+    return { id: -1, at: Date.now() };              /* valor adulterado: trava tudo */
+  }
+  function writeLock(o) {
+    var v = JSON.stringify(o);
+    try { localStorage.setItem(STORE, v); } catch (e) {}
+    document.cookie = COOKIE + '=' + encodeURIComponent(v) + '; max-age=' + (60 * 60 * 24 * 3650) + '; path=/; SameSite=Lax';
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var slotsBox = $('slots'), confirmBox = $('confirm'), reveal = $('reveal'), rtag = $('rtag'), rbody = $('rbody');
+  var pending = -1, memLock = null, buttons = [];
+
+  SLOTS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'slot';
+    b.innerHTML = '<svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+      '<span class="no"></span><span class="ttl"></span><span class="sub"></span><span class="act">ABRIR</span>';
+    b.querySelector('.no').textContent = s.no;
+    b.querySelector('.ttl').textContent = s.ttl;
+    b.querySelector('.sub').textContent = s.sub;
+    b.addEventListener('click', function () { ask(i); });
+    slotsBox.appendChild(b); buttons.push(b);
+  });
+
+  function ask(i) {
+    if (readLock() || memLock) { apply(readLock() || memLock, false); return; }
+    pending = i;
+    $('cname').textContent = SLOTS[i].ttl;
+    buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    confirmBox.hidden = false; $('yes').focus();
+  }
+  $('no').addEventListener('click', function () { confirmBox.hidden = true; if (pending >= 0) { buttons[pending].focus(); } pending = -1; });
+  $('yes').addEventListener('click', function () {
+    if (pending < 0) { return; }
+    var existing = readLock();                       /* outra aba pode ter escolhido antes */
+    var lock = existing || { id: pending, at: Date.now() };
+    if (!existing) { writeLock(lock); }
+    memLock = lock; pending = -1;
+    apply(lock, true);
+  });
+
+  function typeOut(text, animate) {
+    rbody.textContent = '';
+    if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { rbody.textContent = text; return; }
+    var i = 0, cur = document.createElement('span'); cur.className = 'cursor';
+    (function tick() {
+      i = Math.min(text.length, i + 2);
+      rbody.textContent = text.slice(0, i); rbody.appendChild(cur);
+      if (i < text.length) { window.setTimeout(tick, 18); } else { window.setTimeout(function () { cur.remove(); }, 1600); }
+    })();
+  }
+
+  function apply(lock, animate) {
+    confirmBox.hidden = true;
+    document.body.classList.add('spent');
+    $('barstate').textContent = 'ENCERRADO';
+    $('avail').textContent = '0 DE 3'; $('avail').className = 'flag';
+    $('chan').textContent = 'ESGOTADO';
+    buttons.forEach(function (b, k) {
+      b.disabled = (k !== lock.id); b.classList.toggle('chosen', k === lock.id);
+      b.querySelector('.act').textContent = k === lock.id ? 'ABERTA' : 'SINAL PERDIDO';
+      if (k === lock.id) { b.addEventListener('click', function () { reveal.focus(); }); }
+    });
+    if (lock.id < 0) {
+      reveal.hidden = false; rtag.textContent = 'CANAL CORROMPIDO';
+      rbody.textContent = 'Nenhuma dica pode ser transmitida a partir deste terminal.';
+      $('footmsg').textContent = 'O canal foi usado.';
+      return;
+    }
+    var when = new Date(lock.at);
+    rtag.textContent = SLOTS[lock.id].no + ' // ' + SLOTS[lock.id].ttl + ' // RECEBIDA EM ' + when.toLocaleString('pt-BR');
+    reveal.hidden = false;
+    typeOut(unscramble(HINTS[lock.id]), animate);
+    $('footmsg').textContent = 'O canal se fechou. O resto é com você.';
+    if (animate) { try { reveal.focus({ preventScroll: false }); } catch (e) {} }
+  }
+
+  /* se outra aba abrir uma dica, esta aba também trava na hora */
+  window.addEventListener('storage', function (e) { if (e.key === STORE && e.newValue) { var l = readLock(); if (l) { memLock = l; apply(l, false); } } });
+
+  var start = readLock();
+  if (start) { writeLock(start); apply(start, false); }   /* reescreve: se apagaram um dos dois, o outro restaura */
+})();
+</script>
+</body>
+</html>
