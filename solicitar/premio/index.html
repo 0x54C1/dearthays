@@ -406,7 +406,7 @@ body.drawn .sheet>*{opacity:0}
   <div class="text">
     <p class="lead">Você chegou ao fundo do arquivo!</p>
     <p>Ninguém deveria conseguir. Quase ninguém tenta... Quem tenta, quase nunca persiste.</p>
-    <p class="final">Dentro do cofre havia só isto: a prova de que você nunca desistiu de mim!</p>
+    <p class="final">Dentro do cofre havia só isto: a prova de que você não desistiu de mim!</p>
     <p class="final">Fui avisado de sua solicitação! Te entrego seu prêmio em breve!</p>
   </div>
   <!-- ========================================================= -->
@@ -431,13 +431,13 @@ body.drawn .sheet>*{opacity:0}
   var LINES = [
     { t: 'NÓ 07 // SISTEMA DE ARQUIVO  v1.07', c: 'dim' },
     { t: '' },
-    { t: 'TESTE DE MEMÓRIA ............ ', ok: '640K OK' },
-    { t: 'MONTANDO ARQUIVO DO SISTEMA . ', ok: 'OK' },
-    { t: 'LOCALIZANDO CÂMARA INTERNA .. ', ok: 'COFRE 0001' },
-    { t: 'TRANCA ...................... ', ok: '4 PINOS / ATIVA' },
-    { t: 'CANAL SEGURO  ', bar: true },
+    { t: 'MEMORY CHECK ............. ', ok: '640K OK' },
+    { t: 'SYSTEM FILES MOUNTED ..... ', ok: 'OK' },
+    { t: 'SEARCHING INTERNAL LOGS .. ', ok: 'COFRE 0001' },
+    { t: 'KEY ...................... ', ok: '4 PINOS / ATIVA' },
+    { t: 'SAFE CHANNEL  ', bar: true },
     { t: '' },
-    { t: 'ACESSO AO TERMINAL CONCEDIDO.', c: 'gold' }
+    { t: 'ACCESS GRANTED...', c: 'gold' }
   ];
   var done = false, timers = [];
   function later(fn, ms) { timers.push(window.setTimeout(fn, ms)); }
