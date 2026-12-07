@@ -93,10 +93,10 @@ dd.flag{color:var(--warn)}dd.flag::before{content:"! "}
 .hole{position:absolute;inset:8%;border-radius:50%;overflow:hidden;
   background:radial-gradient(circle at 50% 55%,#3a2808 0,#140d03 55%,#000 100%);
   box-shadow:inset 0 0 0 6px #0b0c0b,inset 0 0 40px #000,inset 0 14px 30px rgba(0,0,0,.9)}
-.hole::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity 1.4s ease .3s;
+.hole::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity 2.2s ease .5s;
   background:radial-gradient(circle at 50% 58%,#fff3c4 0,var(--gold) 14%,#c07d1e 34%,rgba(80,40,0,.4) 62%,transparent 75%)}
 .hole::after{content:"✦";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%) scale(.4);opacity:0;
-  color:#fff8dc;font-size:clamp(2rem,9vw,3rem);text-shadow:0 0 14px #fff,0 0 30px var(--gold);transition:all 1s ease .9s}
+  color:#fff8dc;font-size:clamp(2rem,9vw,3rem);text-shadow:0 0 14px #fff,0 0 30px var(--gold);transition:all 1.6s ease 1.4s}
 .frame.swing .hole::before{opacity:1}
 .frame.swing .hole::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
@@ -106,7 +106,7 @@ dd.flag{color:var(--warn)}dd.flag::before{content:"! "}
 .hinge.a{top:24%}.hinge.b{bottom:24%}
 
 .door{position:absolute;inset:8%;border-radius:50%;z-index:2;transform-origin:0% 50%;transform-style:preserve-3d;
-  transition:transform 1.9s cubic-bezier(.55,.05,.25,1);
+  transition:transform 2.8s cubic-bezier(.55,.05,.25,1);
   background:
     radial-gradient(circle at 34% 28%,rgba(255,255,255,.22),transparent 38%),
     conic-gradient(from 200deg,#4a514d,#2a2e2c,#5c6460,#262a28,#4a514d,#2f3431,#4a514d),
@@ -222,17 +222,25 @@ button:disabled{cursor:default;opacity:.55}
 /* =================== CONTEÚDO =================== */
 .flash{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;
   background:radial-gradient(circle at 50% 40%,#fff6d6,rgba(255,207,110,.6) 30%,transparent 70%)}
-.flash.go{animation:flash 1.3s ease-out 1}
-.doc{border-color:var(--gold);animation:surface 1.6s ease-out 1;
+.flash.go{animation:flash 2.4s ease-out 1}
+.doc{border-color:var(--gold);animation:surface 3.2s ease-out 1;
   box-shadow:0 0 0 1px rgba(255,207,110,.25),0 0 60px rgba(255,190,90,.12),0 30px 80px rgba(0,0,0,.6)}
 .doc h1{color:var(--gold)}
 .doc .seal *{stroke:var(--gold)}.doc .seal .solid{fill:var(--gold)}
 .doc .stamp{position:absolute;right:clamp(1rem,6vw,3.4rem);top:clamp(7.5rem,20vw,9rem);transform:rotate(-8deg);padding:.15rem .8rem;
   border:2px solid var(--gold);color:var(--gold);font-size:13px;letter-spacing:.28em;opacity:.85;pointer-events:none;text-shadow:none}
 .text{padding:1.8rem 0 .4rem;max-width:60ch;color:var(--fg)}
-.text p{margin:0 0 1.15rem;opacity:0;animation:rise .9s ease-out forwards}
-.text p:nth-child(1){animation-delay:.6s}.text p:nth-child(2){animation-delay:1.5s}.text p:nth-child(3){animation-delay:2.6s}
-.text p:nth-child(4){animation-delay:3.6s}.text p:nth-child(5){animation-delay:4.5s}
+.text p{margin:0 0 1.15rem;opacity:0;animation:rise 1.8s ease-out forwards}
+.text p:nth-child(1){animation-delay:1.6s}.text p:nth-child(2){animation-delay:4.2s}.text p:nth-child(3){animation-delay:7.4s}
+.text p:nth-child(4){animation-delay:10.4s}.text p:nth-child(5){animation-delay:13s}
+/* mensagem final: chega por último */
+.gift{margin:.6rem 0 .4rem;padding-top:1.4rem;border-top:1px dashed var(--dim);max-width:60ch;opacity:0;animation:rise 1.8s ease-out 13.6s forwards}
+.gift p{margin:0 0 1rem;color:var(--hi)}
+.dl{display:inline-block;font:inherit;font-size:13.5px;letter-spacing:.1em;color:#000;background:var(--gold);border:1px solid var(--gold);
+  padding:.6rem 1.15rem;text-decoration:none;text-shadow:none;box-shadow:4px 4px 0 #000,4px 4px 0 1px #8a6a2a;touch-action:manipulation}
+.dl:hover{background:#ffe3a6}
+.dl:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.dl:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
 .text .lead{font-size:17px;line-height:1.6;color:var(--hi)}
 .text .final{color:var(--gold);text-shadow:0 0 10px rgba(255,207,110,.35)}
 
@@ -249,9 +257,44 @@ button:disabled{cursor:default;opacity:.55}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 
+
+/* =================== ENTRADA: liga o monitor, carrega o sistema =================== */
+.intro{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center;overflow:hidden;cursor:default}
+.intro .beam{position:absolute;left:50%;top:50%;width:0;height:2px;transform:translate(-50%,-50%);background:#f4fff7;
+  box-shadow:0 0 18px 4px rgba(200,255,220,.8),0 0 60px 10px rgba(160,255,190,.35);opacity:0}
+.intro.on .beam{animation:beam 1.3s cubic-bezier(.7,0,.2,1) .5s forwards}
+.intro .log{position:relative;width:min(40rem,92vw);font-size:14px;line-height:1.75;letter-spacing:.08em;color:var(--phos);
+  text-shadow:0 0 6px var(--glow);opacity:0}
+.intro.on .log{animation:fadein .01s linear 1.9s forwards}
+.intro .log p{margin:0;white-space:pre;overflow:hidden}
+.intro .log p.dim{color:var(--dim)}
+.intro .log p.gold{color:var(--gold);text-shadow:0 0 8px rgba(255,207,110,.5)}
+.intro .log .ok{color:var(--hi)}
+.intro .log .cur{display:inline-block;width:.6em;height:1em;vertical-align:-.15em;background:var(--phos);animation:blink 1s steps(1,end) infinite}
+.intro .skip{position:absolute;right:1.2rem;bottom:1rem;font-size:11.5px;letter-spacing:.14em;color:#3f4a45;opacity:0;transition:opacity 1s}
+.intro.on .skip{opacity:1;transition-delay:2.5s}
+.intro.out{animation:crtoff .9s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
+@keyframes beam{0%{width:0;opacity:1}45%{width:100vw;height:2px;opacity:1}75%{width:100vw;height:100vh;opacity:.9}100%{width:100vw;height:100vh;opacity:0}}
+@keyframes fadein{to{opacity:1}}
+@keyframes crtoff{0%{opacity:1;filter:brightness(1)}40%{opacity:1;filter:brightness(2.2)}100%{opacity:0;filter:brightness(1)}}
+
+/* o conteúdo entra de cima pra baixo, como uma tela sendo desenhada */
+body.booting .bar,body.booting .sheet{visibility:hidden}
+body.drawn .bar{animation:drop .7s steps(6,end) both}
+body.drawn .sheet{animation:draw 2.2s steps(28,end) .45s both}
+body.drawn .sheet>*{animation:fadein .5s ease-out both}
+body.drawn .sheet>.head{animation-delay:.7s}
+body.drawn .sheet>.stage{animation-delay:1.3s}
+body.drawn .sheet>.locked{animation-delay:2.1s}
+body.drawn .sheet>.foot{animation-delay:2.6s}
+body.drawn .sheet>*{opacity:0}
+@keyframes drop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes draw{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
-  .text p{opacity:1}
+  .text p,.gift{opacity:1}
+  body.drawn .sheet>*{opacity:1}
 }
 @media (max-width:560px){
   body{font-size:14px}
@@ -264,7 +307,13 @@ button:disabled{cursor:default;opacity:.55}
 }
 </style>
 </head>
-<body>
+<body class="booting">
+
+<div class="intro" id="intro" aria-hidden="true">
+  <span class="beam"></span>
+  <div class="log" id="bootlog"></div>
+  <span class="skip">TOQUE PARA PULAR</span>
+</div>
 
 <div class="bar">
   <span>ARQUIVO DO SISTEMA // NÓ 07</span>
@@ -311,7 +360,7 @@ button:disabled{cursor:default;opacity:.55}
 
   <section class="locked" id="locked">
     <p class="strong">Esta câmara só reconhece uma chave.</p>
-    <p>Ela tem o formato de um número que você deveria lembrar!.<span class="cursor" aria-hidden="true"></span></p>
+    <p>Ela tem o formato de um número que só você carrega.<span class="cursor" aria-hidden="true"></span></p>
 
     <form id="form" action="javascript:void(0)" autocomplete="off" novalidate>
       <div class="keyrow">
@@ -362,12 +411,75 @@ button:disabled{cursor:default;opacity:.55}
   </div>
   <!-- ========================================================= -->
 
+  <div class="gift">
+    <p>Enquanto isso, fique com essa mensagem final:</p>
+    <a class="dl" href="Mensagem%20Final.png" download="Mensagem Final.png">[ BAIXAR MENSAGEM FINAL ]</a>
+  </div>
+
   <footer class="foot">
     <p>Fim do registro.</p>
     <small>COFRE 0001 // ABERTO</small>
   </footer>
 </article>
 
+<script>
+/* ---- sequência de entrada ---- */
+(function () {
+  'use strict';
+  var intro = document.getElementById('intro'), log = document.getElementById('bootlog'), body = document.body;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LINES = [
+    { t: 'NÓ 07 // SISTEMA DE ARQUIVO  v1.07', c: 'dim' },
+    { t: '' },
+    { t: 'TESTE DE MEMÓRIA ............ ', ok: '640K OK' },
+    { t: 'MONTANDO ARQUIVO DO SISTEMA . ', ok: 'OK' },
+    { t: 'LOCALIZANDO CÂMARA INTERNA .. ', ok: 'COFRE 0001' },
+    { t: 'TRANCA ...................... ', ok: '4 PINOS / ATIVA' },
+    { t: 'CANAL SEGURO  ', bar: true },
+    { t: '' },
+    { t: 'ACESSO AO TERMINAL CONCEDIDO.', c: 'gold' }
+  ];
+  var done = false, timers = [];
+  function later(fn, ms) { timers.push(window.setTimeout(fn, ms)); }
+
+  function finish() {
+    if (done) { return; } done = true;
+    timers.forEach(window.clearTimeout);
+    intro.classList.add('out');
+    body.classList.remove('booting'); body.classList.add('drawn');
+    window.setTimeout(function () { intro.remove(); document.dispatchEvent(new Event('cofre:pronto')); }, reduce ? 0 : 2800);
+  }
+  if (reduce) { finish(); return; }
+
+  intro.classList.add('on');
+  var cur = document.createElement('span'); cur.className = 'cur';
+
+  function typeLine(i) {
+    if (i >= LINES.length) { later(finish, 1300); return; }
+    var L = LINES[i], p = document.createElement('p'); if (L.c) { p.className = L.c; }
+    log.appendChild(p); var k = 0;
+    (function step() {
+      k++; p.textContent = L.t.slice(0, k); p.appendChild(cur);
+      if (k < L.t.length) { later(step, 26); return; }
+      if (L.ok) { later(function () { var s = document.createElement('span'); s.className = 'ok'; s.textContent = L.ok; p.insertBefore(s, cur); later(function () { typeLine(i + 1); }, 380); }, 420); return; }
+      if (L.bar) {
+        var n = 0, b = document.createElement('span'); p.insertBefore(b, cur);
+        (function fill() { n++; b.textContent = '[' + '█'.repeat(n) + '░'.repeat(20 - n) + '] ' + (n * 5) + '%';
+          if (n < 20) { later(fill, 60 + Math.random() * 90); } else { later(function () { typeLine(i + 1); }, 450); } })();
+        return;
+      }
+      later(function () { typeLine(i + 1); }, L.t ? 250 : 120);
+    })();
+  }
+  later(function () { typeLine(0); }, 2000);
+
+  /* pular: clique, toque ou tecla (só depois de o monitor ligar) */
+  later(function () {
+    intro.addEventListener('click', finish);
+    document.addEventListener('keydown', function k(e) { if (!done) { finish(); } document.removeEventListener('keydown', k); });
+  }, 1800);
+})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -514,19 +626,19 @@ button:disabled{cursor:default;opacity:.55}
       seq.appendChild(p);
       if (i >= 1 && i <= 4) { bolts[i - 1].classList.add('out'); }   /* cada pino recolhe na sua linha */
       i++;
-      if (i < steps.length) { window.setTimeout(next, 650); }
+      if (i < steps.length) { window.setTimeout(next, 1000); }
       else {
         notify();
         statusEl.textContent = 'ABERTO'; barstate.textContent = 'LIVRE';
         document.body.classList.add('opened');
         frame.classList.add('unlock');                               /* gira a manopla */
-        window.setTimeout(function () { frame.classList.add('swing'); }, 1100);   /* porta abre */
-        window.setTimeout(function () { flash.classList.add('go'); }, 2700);
+        window.setTimeout(function () { frame.classList.add('swing'); }, 1600);   /* porta abre */
+        window.setTimeout(function () { flash.classList.add('go'); }, 4400);
         window.setTimeout(function () {
           gate.hidden = true; doc.hidden = false;
           try { doc.focus({ preventScroll: true }); } catch (e) {}
           window.scrollTo(0, 0);
-        }, 3050);
+        }, 5000);
       }
     })();
   }
@@ -553,7 +665,7 @@ button:disabled{cursor:default;opacity:.55}
   form.addEventListener('submit', function (e) { e.preventDefault(); attempt(); });
   go.addEventListener('click', function (e) { e.preventDefault(); attempt(); });
   key.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
-  key.focus();
+  document.addEventListener('cofre:pronto', function () { key.focus(); });
 })();
 </script>
 </body>
