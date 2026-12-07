@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>COFRE 0001 // MENSAGEM FINAL</title>
+<style>
+:root{
+  --bg:#050605;--fg:#bcc3bd;--hi:#f4f4ef;--dim:#7d8a84;--acc:#d9e1da;--phos:#9dffb8;--gold:#ffcf6e;
+  --glow:rgba(160,255,190,.28);
+  --mono:"Perfect DOS VGA 437","Px437 IBM VGA 8x16",Monaco,"Lucida Console",Consolas,"DejaVu Sans Mono","Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;
+  padding:clamp(1rem,3vw,2rem) clamp(.8rem,4vw,2.5rem);
+  background:radial-gradient(ellipse 55% 50% at 50% 50%,rgba(255,190,90,.10),transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 50%,#151816,var(--bg) 80%);
+  color:var(--fg);font-family:var(--mono);font-size:14px;line-height:1.6;text-shadow:0 0 5px var(--glow);-webkit-font-smoothing:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.24) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
+
+.tag{margin:0;font-size:12px;letter-spacing:.18em;color:var(--gold);text-shadow:0 0 8px rgba(255,207,110,.45);
+  opacity:0;animation:fade .8s ease-out .3s forwards}
+.tag::before{content:"░▒ "}
+
+/* moldura: a imagem fica acima das linhas de varredura, nítida */
+.frame{position:relative;z-index:11;max-width:min(100%,1100px);padding:10px;border:3px double var(--gold);background:#000;
+  box-shadow:0 0 0 1px rgba(255,207,110,.25),0 0 70px rgba(255,190,90,.18),0 30px 80px rgba(0,0,0,.7);
+  opacity:0;animation:fade 1s ease-out .9s forwards}
+.frame img{display:block;max-width:100%;max-height:calc(100svh - 9rem);width:auto;height:auto;margin:0 auto;
+  clip-path:inset(0 0 100% 0);animation:decode 3.2s steps(40,end) 1.6s forwards}
+/* faixa que "lê" a imagem enquanto ela aparece */
+.frame::after{content:"";position:absolute;left:10px;right:10px;top:10px;height:3px;pointer-events:none;
+  background:var(--gold);box-shadow:0 0 14px 3px rgba(255,207,110,.7);opacity:0;animation:sweep 3.2s steps(40,end) 1.6s forwards}
+.missing{margin:0;padding:3rem 2rem;max-width:40ch;text-align:center;color:var(--hi)}
+
+.foot{margin:0;font-size:12px;letter-spacing:.14em;color:var(--dim);opacity:0;animation:fade 1s ease-out 5s forwards}
+.foot a{color:var(--acc);text-decoration:none;border-bottom:1px dashed var(--dim)}
+.foot a:hover{color:var(--hi)}
+.foot a:focus-visible{outline:2px dashed var(--hi);outline-offset:3px}
+
+@keyframes fade{to{opacity:1}}
+@keyframes decode{to{clip-path:inset(0 0 0 0)}}
+@keyframes sweep{0%{opacity:1;top:10px}99%{opacity:1;top:calc(100% - 13px)}100%{opacity:0;top:calc(100% - 13px)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important}
+  .tag,.frame,.foot{opacity:1}.frame img{clip-path:none}
+}
+</style>
+</head>
+<body>
+
+<p class="tag">COFRE 0001 // MENSAGEM FINAL</p>
+
+<figure class="frame" style="margin:0">
+  <img src="Mensagem%20Final.png" alt="Mensagem final"
+       onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'A mensagem ainda não chegou a este nó. Coloque o arquivo “Mensagem Final.png” na mesma pasta desta página.'}))">
+</figure>
+
+<p class="foot">FIM DO REGISTRO &nbsp;·&nbsp; <a href="Mensagem%20Final.png" target="_blank" rel="noopener">VER EM TAMANHO REAL</a></p>
+
+</body>
+</html>
